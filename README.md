@@ -90,6 +90,7 @@ The Codex skills and all three agent flavors are rendered from a single source a
 | `/research-add-fields` | Add more field definitions to existing outline |
 | `/research-deep` | Deep research each item with parallel agents |
 | `/research-report` | Generate markdown report from JSON results |
+| `/research-fill-blocked` | Re-establish fields whose sources were unreadable, from text or files you supply |
 
 ## Workflow & Example
 
@@ -125,6 +126,14 @@ The Codex skills and all three agent flavors are rendered from a single source a
 💡 **What will happen**: All data → One organized report
 
 **You get**: `report.md` - A complete markdown report with table of contents, ready to read or share
+
+### (Optional) Sources it couldn't read
+```
+/research-fill-blocked
+```
+💡 **What will happen**: Every agent records the sources it identified as relevant but could not read in full - paywalls, 403s, logins, PDFs that wouldn't parse - in an `access_blocked` array, and the report lists them with the fields they affected. This command walks that list and asks you per source for a file path or pasted text, then re-establishes only the affected fields from what you supplied.
+
+**Never**: no credentials, no logins, no authenticating on your behalf. Drop the PDF in `{project}/sources/` or paste the text; that is the whole interface.
 
 ## Need Help?
 

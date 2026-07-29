@@ -90,6 +90,7 @@ Die Codex-Skills und alle drei Agent-Varianten werden beim Installieren aus eine
 | `/research-add-fields` | Weitere Felddefinitionen zum bestehenden Outline hinzufügen |
 | `/research-deep` | Jedes Item mit parallelen Agents tiefenrecherchieren |
 | `/research-report` | Markdown-Bericht aus den JSON-Ergebnissen erzeugen |
+| `/research-fill-blocked` | Felder neu feststellen, deren Quellen nicht lesbar waren - aus Text oder Dateien, die du bereitstellst |
 
 ## Workflow & Beispiel
 
@@ -130,6 +131,14 @@ Use the research skill to build an outline for AI Agent Demo 2025
 💡 **Was passiert**: alle Daten → ein aufbereiteter Bericht
 
 **Du bekommst**: `report.md` - einen vollständigen Markdown-Bericht mit Inhaltsverzeichnis, direkt lesbar oder teilbar
+
+### (Optional) Nicht lesbare Quellen
+```
+/research-fill-blocked
+```
+💡 **Was passiert**: Jeder Agent hält Quellen, die er als relevant erkannt, aber nicht vollständig lesen konnte - Bezahlschranken, 403er, Logins, nicht auswertbare PDFs - im Array `access_blocked` fest, und der Bericht listet sie mit den betroffenen Feldern auf. Dieser Befehl geht die Liste durch und fragt pro Quelle nach einem Dateipfad oder eingefügtem Text; danach werden nur die betroffenen Felder daraus neu festgestellt.
+
+**Niemals**: keine Zugangsdaten, keine Logins, keine Anmeldung im Namen des Nutzers. Das PDF nach `{project}/sources/` legen oder den Text einfügen - mehr ist die Schnittstelle nicht.
 
 ## Fragen?
 
