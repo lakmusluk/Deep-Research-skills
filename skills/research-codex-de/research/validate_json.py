@@ -9,14 +9,14 @@ from pathlib import Path
 import yaml
 
 CATEGORY_MAPPING = {
-    "basic_info": ["basic_info", "Basic Info"],
-    "technical_features": ["technical_features", "technical_characteristics", "Technical Features"],
-    "performance_metrics": ["performance_metrics", "performance", "Performance Metrics"],
-    "milestone_significance": ["milestone_significance", "milestones", "Milestone Significance"],
-    "business_info": ["business_info", "commercial_info", "Business Info"],
-    "competition_ecosystem": ["competition_ecosystem", "competition", "Competition Ecosystem"],
-    "history": ["history", "History"],
-    "market_positioning": ["market_positioning", "market", "Market Positioning"],
+    "Basisinfos": ["basic_info", "Basisinfos"],
+    "Technische Merkmale": ["technical_features", "technical_characteristics", "Technische Merkmale"],
+    "Leistungskennzahlen": ["performance_metrics", "performance", "Leistungskennzahlen"],
+    "Bedeutung als Meilenstein": ["milestone_significance", "milestones", "Bedeutung als Meilenstein"],
+    "Geschäftsinfos": ["business_info", "commercial_info", "Geschäftsinfos"],
+    "Wettbewerb & Ökosystem": ["competition_ecosystem", "competition", "Wettbewerb & Ökosystem"],
+    "Historie": ["history", "Historie"],
+    "Marktpositionierung": ["market_positioning", "market", "Marktpositionierung"],
 }
 
 _SKIP_KEYS = {"_source_file", "uncertain"}
@@ -67,7 +67,7 @@ def validate_json(json_path, all_fields, required_fields, field_categories):
     missing_required = missing & required_fields
     missing_by_category = defaultdict(list)
     for field in missing:
-        missing_by_category[field_categories.get(field, "Unknown")].append(field)
+        missing_by_category[field_categories.get(field, "Unbekannt")].append(field)
     return {
         "file": json_path.name,
         "total_defined": len(all_fields),
@@ -84,37 +84,37 @@ def validate_json(json_path, all_fields, required_fields, field_categories):
 
 
 def print_result(result, verbose=True):
-    status = "PASS" if result["valid"] else "FAIL"
+    status = "OK" if result["valid"] else "FEHLGESCHLAGEN"
     line = "=" * 60
     print(f"\n{line}")
     print(f"[{status}] {result['file']}")
     print(line)
-    print(f"Coverage: {result['coverage_rate']:.1f}% ({result['covered']}/{result['total_defined']})")
+    print(f"Abdeckung: {result['coverage_rate']:.1f}% ({result['covered']}/{result['total_defined']})")
     if result["missing_required"]:
-        print(f"\n[ERROR] Missing required fields ({len(result['missing_required'])}):")
+        print(f"\n[FEHLER] Fehlende Pflichtfelder ({len(result['missing_required'])}):")
         print("\n".join(f"  - {f}" for f in result["missing_required"]))
     if verbose and result["missing_optional"]:
         missing_required = set(result["missing_required"])
-        print(f"\n[WARN] Missing optional fields ({len(result['missing_optional'])}):")
+        print(f"\n[WARNUNG] Fehlende optionale Felder ({len(result['missing_optional'])}):")
         for cat in sorted(result["missing_by_category"]):
             optional = [f for f in result["missing_by_category"][cat] if f not in missing_required]
             if optional:
                 print(f"  [{cat}]: {', '.join(optional)}")
     if verbose and result["extra_fields"]:
         extra = result["extra_fields"]
-        print(f"\n[INFO] Extra fields ({len(extra)}):")
+        print(f"\n[INFO] Zusätzliche Felder ({len(extra)}):")
         print(f"  {', '.join(extra[:10])}")
         if len(extra) > 10:
-            print(f"  ... and {len(extra) - 10} more")
+            print(f"  ... und {len(extra) - 10} weitere")
 
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description="Validate whether JSON files cover all fields defined in fields.yaml")
-    parser.add_argument("--fields", "-f", type=str, help="Path to fields.yaml", default="fields.yaml")
-    parser.add_argument("--json", "-j", type=str, nargs="*", help="JSON file paths to validate")
-    parser.add_argument("--dir", "-d", type=str, help="Directory containing JSON files", default="results")
-    parser.add_argument("--quiet", "-q", action="store_true", help="Show summary only")
+    parser = argparse.ArgumentParser(description="Prüft, ob JSON-Dateien alle in fields.yaml definierten Felder abdecken")
+    parser.add_argument("--fields", "-f", type=str, help="Pfad zur fields.yaml", default="fields.yaml")
+    parser.add_argument("--json", "-j", type=str, nargs="*", help="Zu prüfende JSON-Dateipfade")
+    parser.add_argument("--dir", "-d", type=str, help="Verzeichnis mit den JSON-Dateien", default="results")
+    parser.add_argument("--quiet", "-q", action="store_true", help="Nur die Zusammenfassung anzeigen")
     args = parser.parse_args()
     fields_path = Path(args.fields)
     if not fields_path.exists():
@@ -123,35 +123,35 @@ def main():
                 fields_path = p
                 break
     if not fields_path.exists():
-        print(f"[ERROR] fields.yaml not found: {fields_path}")
+        print(f"[FEHLER] fields.yaml nicht gefunden: {fields_path}")
         sys.exit(1)
-    print(f"Field definition file: {fields_path}")
+    print(f"Felddefinitionsdatei: {fields_path}")
     all_fields, required_fields, field_categories = load_fields_yaml(fields_path)
-    print(f"Total fields: {len(all_fields)} (required: {len(required_fields)}, optional: {len(all_fields) - len(required_fields)})")
+    print(f"Felder insgesamt: {len(all_fields)} (Pflicht: {len(required_fields)}, optional: {len(all_fields) - len(required_fields)})")
     json_files = (
         [Path(p) for p in args.json]
         if args.json
         else sorted(Path(args.dir).glob("*.json")) if Path(args.dir).exists() else []
     )
     if not json_files:
-        print("[WARN] No JSON files found")
+        print("[WARNUNG] Keine JSON-Dateien gefunden")
         sys.exit(0)
     results = []
     for json_path in json_files:
         if not json_path.exists():
-            print(f"[WARN] File not found: {json_path}")
+            print(f"[WARNUNG] Datei nicht gefunden: {json_path}")
             continue
         result = validate_json(json_path, all_fields, required_fields, field_categories)
         results.append(result)
         print_result(result, verbose=not args.quiet)
     line = "=" * 60
     print(f"\n{line}")
-    print("Summary")
+    print("Zusammenfassung")
     print(line)
     passed = sum(1 for r in results if r["valid"])
     avg_coverage = sum(r["coverage_rate"] for r in results) / len(results) if results else 0
-    print(f"Validation passed: {passed}/{len(results)}")
-    print(f"Average coverage: {avg_coverage:.1f}%")
+    print(f"Prüfung bestanden: {passed}/{len(results)}")
+    print(f"Durchschnittliche Abdeckung: {avg_coverage:.1f}%")
     if passed < len(results):
         sys.exit(1)
 
