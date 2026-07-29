@@ -46,7 +46,17 @@ Read {fields_path} to get all field definitions
 1. Output JSON according to fields defined in fields.yaml
 2. Mark uncertain field values with [uncertain]
 3. Add uncertain array at the end of JSON, listing all uncertain field names
-4. All field values must be in English
+4. Add access_blocked array at the end of JSON. For every source you identified as
+   relevant but could not read in full, add one entry:
+   {"url": "...",
+    "reason": "paywall | 403 | robots | login_required | fetch_failed | pdf_unreadable | rate_limited | geo_blocked | js_required, or a short phrase if none fit",
+    "what_was_visible": "nothing | title_only | abstract_only | partial",
+    "fields_affected": ["field_name", ...]}
+   If a field value rests only on an abstract, summary, citation, or secondary coverage
+   of a source you could not read in full, list that field in fields_affected even if
+   you are confident in the value.
+   Output an empty array when nothing was blocked.
+5. All field values must be in English
 
 ## Output Path
 {output_path}
@@ -62,6 +72,13 @@ Substitute the {xxx} variables with their retrieved values and reproduce the res
 
 ### Step 4: Wait and Monitor
 - Wait for current batch to complete
+- Read the access_blocked array of every JSON the batch wrote. List any entries grouped
+  by reason, each with url, what_was_visible and fields_affected, before asking approval
+  for the next batch. State in one line when the batch blocked nothing. Do not wait for
+  the user to supply anything - this is a report, not a gate.
+- Never ask for credentials, a login or an institutional account, and never offer to
+  authenticate. The only usable answers are pasted text or a file path; `/research-fill-blocked`
+  is the command that consumes them.
 - Launch next batch
 - Display progress
 
@@ -70,6 +87,18 @@ After all complete, output:
 - Completion count
 - Failed/uncertain marked items
 - Output directory
+- Access-blocked sources: union every result JSON's access_blocked, deduplicate by url,
+  group by reason, and name the items and fields each one affected. Say so explicitly
+  when the union is empty - "no blocked sources" is a result, silence is ambiguous.
+
+Then write the aggregate into `{topic}/fields.yaml`, recomputed from every JSON in
+output_dir rather than appended, so re-running a single item self-heals:
+- uncertain: field name -> number of items the field was uncertain for
+- access_blocked: entries deduplicated by url, each with url, reason, what_was_visible,
+  the items and fields affected, and resolved_from when a source was supplied later
+
+Write it once, after the final batch. Agents read fields.yaml as input, so earlier
+batches must never see later batches' results.
 
 ## Agent Config
 - Background execution: Yes

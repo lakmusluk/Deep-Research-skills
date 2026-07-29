@@ -35,6 +35,17 @@ Im Verzeichnis `{topic}/` die Datei `generate_report.py` erzeugen. Anforderungen
 - Alle Feldwerte jedes JSON abdecken
 - Felder überspringen, deren Wert [uncertain] enthält
 - Felder überspringen, die im Array uncertain aufgeführt sind
+- Die access_blocked-Arrays aller JSONs vereinigen, nach url deduplizieren und vor den
+  Item-Details einen Abschnitt "Blockierte Quellen" erzeugen: nach reason gruppiert, je
+  Eintrag mit url, what_was_visible sowie den betroffenen Items und Feldern. Ist die
+  Vereinigung leer, "Keine blockierten Quellen - jede als relevant erkannte Quelle war
+  vollständig lesbar" ausgeben. Eine Zeile ergänzen, dass die Liste auf Selbstauskunft
+  beruht: ein Agent, der nicht bemerkt hat, dass er nur ein Abstract gelesen hat, taucht
+  hier nicht auf
+- Jedes Feld, das in fields_affected eines access_blocked-Eintrags genannt ist, an der
+  Stelle seines Werts mit einer kurzen Notiz versehen: reason, was sichtbar war und die
+  url - oder der Pfad aus resolved_from, wenn die Quelle später bereitgestellt wurde. Der
+  Abschnitt und diese Notizen werden von den folgenden uncertain-Regeln nie übersprungen
 - Markdown-Bericht erzeugen: Inhaltsverzeichnis (mit Ankerlinks + den vom Nutzer gewählten Übersichtsfeldern) + Detailinhalte (nach Feldkategorie)
 - Speichern unter `{topic}/report.md`
 
@@ -72,7 +83,7 @@ Kategorienamen aus fields.yaml gegen die JSON-Keys ohne Beachtung von Groß-/Kle
 
 **4. Zusätzliche Felder erfassen**
 Felder erfassen, die im JSON vorhanden, aber nicht in fields.yaml definiert sind, und in die Kategorie "Weitere Infos" einsortieren. Dabei filtern:
-- Interne Felder: `_source_file`, `uncertain`
+- Interne Felder: `_source_file`, `uncertain`, `access_blocked`
 - Top-Level-Keys der verschachtelten Struktur: die aus fields.yaml gelesenen Namen der Kategoriegruppen, wie sie in diesem Thema auch heißen
 - Array `uncertain`: jeden Feldnamen in einer eigenen Zeile anzeigen, nicht in eine Zeile zusammenfassen
 

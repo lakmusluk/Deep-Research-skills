@@ -35,6 +35,16 @@ Generate `generate_report.py` in `{topic}/` directory, script requirements:
 - Cover all field values from each JSON
 - Skip fields with values containing [uncertain]
 - Skip fields listed in uncertain array
+- Union the access_blocked arrays of every JSON, deduplicate by url, and generate an
+  "Access-blocked sources" section before the per-item detail: grouped by reason, each
+  entry with url, what_was_visible, and the items and fields it affected. When the union
+  is empty, state "No blocked sources - every source identified as relevant was read in
+  full". Add one line noting the list is self-reported: an agent that never noticed it
+  read only an abstract does not appear here
+- Annotate every field named in an access_blocked entry's fields_affected with a short
+  inline note where the value is shown: reason, what was visible, and the url - or the
+  resolved_from path when the source was supplied later. The section and these notes are
+  never skipped by the uncertain rules below
 - Generate markdown report format: Table of contents (with anchor links + user-selected summary fields) + Detailed content (by field category)
 - Save to `{topic}/report.md`
 
@@ -72,7 +82,7 @@ Match a fields.yaml category name against JSON keys case-insensitively and ignor
 
 **4. Extra Fields Collection**
 Collect fields that exist in JSON but not defined in fields.yaml, put in "Other Info" category. Note to filter:
-- Internal fields: `_source_file`, `uncertain`
+- Internal fields: `_source_file`, `uncertain`, `access_blocked`
 - Nested structure top-level keys: the category group names read from fields.yaml, whatever they are for this topic
 - `uncertain` array: Display each field name on separate line, don't compress into one line
 

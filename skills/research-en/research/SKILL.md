@@ -86,7 +86,8 @@ Merge {step1_output}, {step2_output} and user's existing fields, generate two fi
 - Field categories and definitions
 - Each field's name, description, detail_level
 - detail_level hierarchy: brief -> moderate -> detailed
-- uncertain: Uncertain fields list (reserved field, auto-filled in deep phase)
+- uncertain: {} (aggregated from the result JSONs after the final batch of /research-deep: field name -> number of items it was uncertain for)
+- access_blocked: [] (aggregated from the result JSONs after the final batch of /research-deep: sources identified as relevant but unreadable)
 
 ### Step 5: Output and Confirm
 - Create directory: `./{topic_slug}/`

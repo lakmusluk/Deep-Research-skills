@@ -86,7 +86,8 @@ Mit AskUserQuestion fragen, ob der Nutzer eine bereits definierte Felddatei hat.
 - Feldkategorien und Definitionen
 - Pro Feld: name, description, detail_level
 - Stufen von detail_level: minimal -> knapp -> detailliert
-- uncertain: Liste unsicherer Felder (reserviertes Feld, wird in der Deep-Phase automatisch gefüllt)
+- uncertain: {} (wird nach dem letzten Batch von /research-deep aus den Ergebnis-JSONs aggregiert: Feldname -> Anzahl der Items, für die das Feld unsicher war)
+- access_blocked: [] (wird nach dem letzten Batch von /research-deep aus den Ergebnis-JSONs aggregiert: als relevant erkannte, aber nicht lesbare Quellen)
 
 ### Step 5: Ausgeben und bestätigen
 - Verzeichnis erstellen: `./{topic_slug}/`
