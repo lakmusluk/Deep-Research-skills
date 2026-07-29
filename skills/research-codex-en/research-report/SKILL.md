@@ -48,22 +48,19 @@ Support two JSON structures:
 - Flat structure: Fields directly at top level `{"name": "xxx", "release_date": "xxx"}`
 - Nested structure: Fields in category sub-dict `{"basic_info": {"name": "xxx"}, "technical_features": {...}}`
 
-Field lookup order: Top level -> category mapping key -> Traverse all nested dicts
+Field lookup order: Top level -> category group key -> Traverse all nested dicts
 
-**2. Category Multi-language Mapping**
-fields.yaml category names and JSON keys can be any combination (CN-CN, CN-EN, EN-CN, EN-EN). Must establish bidirectional mapping:
+**2. Category Resolution (No Hardcoded Mapping)**
+Never hardcode a category mapping table. Group names differ per topic (e.g. `id_mapping`, `yocto_correctness`, `cicd`), so a fixed table silently drops every field nested under a name it does not know. Derive them at runtime, same rule as `validate_json.py`:
 ```python
-CATEGORY_MAPPING = {
-    "Basic Info": ["basic_info", "Basic Info"],
-    "Technical Features": ["technical_features", "technical_characteristics", "Technical Features"],
-    "Performance Metrics": ["performance_metrics", "performance", "Performance Metrics"],
-    "Milestone Significance": ["milestone_significance", "milestones", "Milestone Significance"],
-    "Business Info": ["business_info", "commercial_info", "Business Info"],
-    "Competition & Ecosystem": ["competition_ecosystem", "competition", "Competition & Ecosystem"],
-    "History": ["history", "History"],
-    "Market Positioning": ["market_positioning", "market", "Market Positioning"],
-}
+# Category names and their fields come from fields.yaml, never from a literal table.
+all_fields = {field["name"] for category in categories for field in category["fields"]}
+
+def is_category_group(key, value):
+    """A dict value is a category group unless its key is a defined field."""
+    return isinstance(value, dict) and key not in all_fields
 ```
+Match a fields.yaml category name against JSON keys case-insensitively and ignoring spaces/underscores, so a translated category label still finds its snake_case JSON key.
 
 **3. Complex Value Formatting**
 - list of dicts (e.g., key_events, funding_history): Format each dict as one line, separate kv with ` | `
@@ -74,7 +71,7 @@ CATEGORY_MAPPING = {
 **4. Extra Fields Collection**
 Collect fields that exist in JSON but not defined in fields.yaml, put in "Other Info" category. Note to filter:
 - Internal fields: `_source_file`, `uncertain`
-- Nested structure top-level keys: `basic_info`, `technical_features` etc.
+- Nested structure top-level keys: the category group names read from fields.yaml, whatever they are for this topic
 - `uncertain` array: Display each field name on separate line, don't compress into one line
 
 **5. Uncertain Value Skipping**

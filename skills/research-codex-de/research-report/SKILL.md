@@ -48,22 +48,19 @@ Zwei JSON-Strukturen unterstützen:
 - Flache Struktur: Felder direkt auf oberster Ebene `{"name": "xxx", "release_date": "xxx"}`
 - Verschachtelte Struktur: Felder im Sub-Dict der Kategorie `{"basic_info": {"name": "xxx"}, "technical_features": {...}}`
 
-Suchreihenfolge für Felder: oberste Ebene -> Key aus dem Kategorie-Mapping -> alle verschachtelten Dicts durchlaufen
+Suchreihenfolge für Felder: oberste Ebene -> Key der Kategoriegruppe -> alle verschachtelten Dicts durchlaufen
 
-**2. Mehrsprachiges Kategorie-Mapping**
-Die Kategorienamen in fields.yaml und die JSON-Keys können beliebig kombiniert sein (DE-DE, DE-EN, EN-DE, EN-EN). Es muss ein bidirektionales Mapping aufgebaut werden:
+**2. Kategorien zur Laufzeit auflösen (kein hartcodiertes Mapping)**
+Niemals eine Mapping-Tabelle für Kategorien hartcodieren. Die Gruppennamen unterscheiden sich je Thema (z. B. `id_mapping`, `yocto_correctness`, `cicd`); eine feste Tabelle verwirft stillschweigend jedes Feld, das unter einem ihr unbekannten Namen verschachtelt ist. Zur Laufzeit ableiten, gleiche Regel wie in `validate_json.py`:
 ```python
-CATEGORY_MAPPING = {
-    "Basisinfos": ["basic_info", "Basisinfos"],
-    "Technische Merkmale": ["technical_features", "technical_characteristics", "Technische Merkmale"],
-    "Leistungskennzahlen": ["performance_metrics", "performance", "Leistungskennzahlen"],
-    "Bedeutung als Meilenstein": ["milestone_significance", "milestones", "Bedeutung als Meilenstein"],
-    "Geschäftsinfos": ["business_info", "commercial_info", "Geschäftsinfos"],
-    "Wettbewerb & Ökosystem": ["competition_ecosystem", "competition", "Wettbewerb & Ökosystem"],
-    "Historie": ["history", "Historie"],
-    "Marktpositionierung": ["market_positioning", "market", "Marktpositionierung"],
-}
+# Kategorienamen und ihre Felder kommen aus fields.yaml, nie aus einer literalen Tabelle.
+all_fields = {field["name"] for category in categories for field in category["fields"]}
+
+def is_category_group(key, value):
+    """Ein dict-Wert ist eine Kategoriegruppe, sofern sein Key kein definiertes Feld ist."""
+    return isinstance(value, dict) and key not in all_fields
 ```
+Kategorienamen aus fields.yaml gegen die JSON-Keys ohne Beachtung von Groß-/Kleinschreibung sowie von Leerzeichen und Unterstrichen abgleichen, damit ein übersetztes Kategorie-Label seinen snake_case-JSON-Key findet.
 
 **3. Formatierung komplexer Werte**
 - list of dicts (z. B. key_events, funding_history): jedes Dict als eine Zeile formatieren, Key/Value mit ` | ` trennen
@@ -74,7 +71,7 @@ CATEGORY_MAPPING = {
 **4. Zusätzliche Felder erfassen**
 Felder erfassen, die im JSON vorhanden, aber nicht in fields.yaml definiert sind, und in die Kategorie "Weitere Infos" einsortieren. Dabei filtern:
 - Interne Felder: `_source_file`, `uncertain`
-- Top-Level-Keys der verschachtelten Struktur: `basic_info`, `technical_features` usw.
+- Top-Level-Keys der verschachtelten Struktur: die aus fields.yaml gelesenen Namen der Kategoriegruppen, wie sie in diesem Thema auch heißen
 - Array `uncertain`: jeden Feldnamen in einer eigenen Zeile anzeigen, nicht in eine Zeile zusammenfassen
 
 **5. Unsichere Werte überspringen**
