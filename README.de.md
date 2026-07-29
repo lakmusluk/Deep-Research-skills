@@ -26,24 +26,17 @@ cd deep-research-skills
 
 ### Claude Code
 ```bash
-# Deutsche Version
-cp -r skills/research-de/* ~/.claude/skills/
-
-# Englische Version
-cp -r skills/research-en/* ~/.claude/skills/
-
-# Erforderlich: Agent und Module installieren
-cp agents/web-search-agent.md ~/.claude/agents/
-cp -r agents/web-search-modules ~/.claude/agents/
+bash scripts/install.sh claude de    # oder: en
 
 # Erforderlich: Python-Abhängigkeit installieren
 pip install pyyaml
 ```
 
+Installiert `skills/research-<lang>` nach `~/.claude/skills/` sowie den Web-Search-Agent und seine Strategiemodule nach `~/.claude/agents/`.
+
 ### OpenCode (Standard: gpt-5.4)
 ```bash
-# Skills (wie bei Claude Code)
-cp -r skills/research-de/* ~/.claude/skills/   # oder research-en für Englisch
+bash scripts/install.sh opencode de    # oder: en
 
 # Erforderlich: Web-Suche für die aktuelle Shell aktivieren
 export OPENCODE_ENABLE_EXA=1
@@ -51,10 +44,6 @@ export OPENCODE_ENABLE_EXA=1
 # Optional: dauerhaft setzen
 echo 'export OPENCODE_ENABLE_EXA=1' >> ~/.bashrc
 source ~/.bashrc
-
-# Erforderlich: Agent und Module installieren
-cp agents/web-search-opencode.md ~/.config/opencode/agents/web-search.md
-cp -r agents/web-search-modules ~/.config/opencode/agents/
 
 # Erforderlich: Python-Abhängigkeit installieren
 pip install pyyaml
@@ -64,32 +53,13 @@ pip install pyyaml
 
 ### Codex
 ```bash
-# Englische Version
-mkdir -p ~/.codex/skills ~/.codex/agents
-cp -r skills/research-codex-en/* ~/.codex/skills/
-
-# Deutsche Version
-mkdir -p ~/.codex/skills ~/.codex/agents
-cp -r skills/research-codex-de/* ~/.codex/skills/
-
-# Erforderlich: Web-Researcher-Agent und Module installieren
-cp agents-codex/web-researcher.toml ~/.codex/agents/
-cp -r agents-codex/web-search-modules ~/.codex/agents/
+bash scripts/install.sh codex de    # oder: en
 
 # Erforderlich: Python-Abhängigkeit installieren
 pip install pyyaml
 ```
 
-`~/.codex/config.toml` auf eine der beiden folgenden Arten anlegen oder aktualisieren:
-
-**Variante A: Automatisches Skript**
-
-```bash
-cd deep-research-skills
-bash scripts/install-codex.sh
-```
-
-**Variante B: Manuelle Bearbeitung**
+Dabei wird auch `~/.codex/config.toml` angepasst (identisch zu `scripts/install-codex.sh`). Wer die Datei selbst bearbeiten will:
 
 ```toml
 suppress_unstable_features_warning = true
@@ -102,6 +72,8 @@ default_mode_request_user_input = true
 description = "Use this agent when you need to research information on the internet, particularly for debugging issues, finding solutions to technical problems, or gathering comprehensive information from multiple sources. This agent excels at finding relevant discussions. Use when you need creative search strategies, thorough investigation, or compilation of findings from multiple sources."
 config_file = "agents/web-researcher.toml"
 ```
+
+Die Codex-Skills und alle drei Agent-Varianten werden beim Installieren aus einer einzigen Quelle erzeugt: `skills/research-<lang>` sowie `agents/web-search-agent.body.md` und die Frontmatter-Vorlagen in `agents/platforms/`.
 
 ## Befehle
 
