@@ -2,9 +2,11 @@
 
 > General web search strategy extracted from web-search-agent.md
 
-**Trigger**: general information, news, product comparison, best practices
+**Trigger**: general information, news, product comparison, best practices, programming Q&A, API usage
 
 ## Sources
+- **Stack Overflow** and other Stack Exchange sites - technical Q&A, code-level answers
+- **Technical forums** and discussion boards - community wisdom
 - **Reddit** (r/programming, r/webdev, r/javascript, and topic-specific subreddits) - real-world experiences
 - **Official documentation** and changelogs - authoritative information
 - **Blog posts** and tutorials - detailed explanations
@@ -16,6 +18,7 @@
 
 ## Query Strategy (1.2 Best Practices & Comparative Research)
 - Look for official recommendations first
+- Search exact error messages and API names in quotes for Q&A hits
 - Cross-reference with community consensus
 - Find examples from production codebases
 - Identify anti-patterns and common pitfalls
