@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Self-check for validate_json.py, run against every language/platform copy.
+
+    python tests/test_validate_json.py
+"""
+
+import importlib.util
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+COPIES = sorted(ROOT.glob("skills/research-*/research/validate_json.py"))
+
+# Domain-specific group names, i.e. what a real topic looks like - not the example domain.
+FIELDS_TOP_LEVEL = """\
+topic: Docker vs Podman
+execution:
+  batch_size: 3
+uncertain: []
+id_mapping:
+  - name: item_id
+    required: true
+  - name: canonical_name
+yocto_correctness:
+  - name: check_userns
+    required: true
+  - name: sanity_bbclass
+"""
+
+FIELDS_CATEGORIES = """\
+field_categories:
+  - category: id_mapping
+    fields:
+      - name: item_id
+        required: true
+      - name: canonical_name
+  - category: yocto_correctness
+    fields:
+      - name: check_userns
+        required: true
+      - name: sanity_bbclass
+"""
+
+NESTED_JSON = {
+    "id_mapping": {"item_id": "1", "canonical_name": "Docker"},
+    "yocto_correctness": {"check_userns": "yes", "sanity_bbclass": "[uncertain]"},
+    "uncertain": ["sanity_bbclass"],
+}
+
+FLAT_JSON = {
+    "item_id": "1",
+    "canonical_name": "Docker",
+    "check_userns": "yes",
+    "sanity_bbclass": "no",
+    "_source_file": "x.json",
+}
+
+INCOMPLETE_JSON = {"id_mapping": {"canonical_name": "Docker"}}
+
+
+def load_module(path):
+    spec = importlib.util.spec_from_file_location(f"vj_{path.parent.parent.name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check(module, tmp):
+    def write(name, text):
+        p = tmp / name
+        p.write_text(text, encoding="utf-8")
+        return p
+
+    def result(fields_text, payload):
+        fields_path = write("fields.yaml", fields_text)
+        json_path = tmp / "result.json"
+        json_path.write_text(json.dumps(payload), encoding="utf-8")
+        return module.validate_json(json_path, *module.load_fields_yaml(fields_path))
+
+    # Bug 1: top-level group keys used to parse as zero fields -> vacuous 100% PASS.
+    r = result(FIELDS_TOP_LEVEL, NESTED_JSON)
+    assert r["total_defined"] == 4, r
+    assert r["coverage_rate"] == 100.0, r
+    assert r["valid"], r
+    assert r["extra_fields"] == [], r
+
+    # Bug 2: domain-specific group names used to be reported as fields, their contents unseen.
+    r = result(FIELDS_CATEGORIES, NESTED_JSON)
+    assert r["coverage_rate"] == 100.0, r
+    assert r["extra_fields"] == [], r
+
+    # Real, non-100% number on a deliberately incomplete file, and a hard fail on a
+    # missing required field.
+    r = result(FIELDS_CATEGORIES, INCOMPLETE_JSON)
+    assert r["covered"] == 1 and r["total_defined"] == 4, r
+    assert r["missing_required"] == ["check_userns", "item_id"], r
+    assert not r["valid"], r
+
+    # Flat results still validate, internal keys stay out of the field set.
+    r = result(FIELDS_CATEGORIES, FLAT_JSON)
+    assert r["coverage_rate"] == 100.0, r
+    assert r["extra_fields"] == [], r
+
+    # A defined field holding a dict is a value, not a group: don't descend into it.
+    assert module.extract_json_fields({"pricing": {"free": 0}}, {"pricing"}) == {"pricing"}
+
+    # No field definitions at all must fail loudly instead of passing vacuously.
+    try:
+        module.load_fields_yaml(write("empty.yaml", "topic: x\nexecution:\n  batch_size: 3\n"))
+    except SystemExit as exc:
+        assert exc.code == 1, exc.code
+    else:
+        raise AssertionError("expected SystemExit on a fields.yaml with no field definitions")
+
+
+def main():
+    assert len(COPIES) == 4, f"expected 4 validate_json.py copies, found {len(COPIES)}"
+    with tempfile.TemporaryDirectory() as tmp:
+        for path in COPIES:
+            check(load_module(path), Path(tmp))
+            print(f"ok  {path.relative_to(ROOT).as_posix()}")
+    print("validate_json test passed")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

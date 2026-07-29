@@ -8,59 +8,81 @@ from pathlib import Path
 
 import yaml
 
-CATEGORY_MAPPING = {
-    "Basisinfos": ["basic_info", "Basisinfos"],
-    "Technische Merkmale": ["technical_features", "technical_characteristics", "Technische Merkmale"],
-    "Leistungskennzahlen": ["performance_metrics", "performance", "Leistungskennzahlen"],
-    "Bedeutung als Meilenstein": ["milestone_significance", "milestones", "Bedeutung als Meilenstein"],
-    "Geschäftsinfos": ["business_info", "commercial_info", "Geschäftsinfos"],
-    "Wettbewerb & Ökosystem": ["competition_ecosystem", "competition", "Wettbewerb & Ökosystem"],
-    "Historie": ["history", "Historie"],
-    "Marktpositionierung": ["market_positioning", "market", "Marktpositionierung"],
-}
-
 _SKIP_KEYS = {"_source_file", "uncertain"}
+# Top-Level-Keys in fields.yaml, die Konfiguration sind und keine Feldgruppe.
+_RESERVED_TOP_KEYS = {"topic", "items", "execution", "uncertain", "access_blocked", "field_categories"}
+
+
+def _iter_fields(container):
+    """Liefert (field_name, required) aus dem Feld-Container einer Kategorie."""
+    if isinstance(container, list):
+        for field in container:
+            if isinstance(field, str):
+                yield field, False
+            elif isinstance(field, dict) and "name" in field:
+                yield field["name"], bool(field.get("required", False))
+    elif isinstance(container, dict):
+        inner = container.get("fields")
+        if isinstance(inner, (list, dict)):
+            yield from _iter_fields(inner)
+        else:
+            for name, spec in container.items():
+                yield name, isinstance(spec, dict) and bool(spec.get("required", False))
 
 
 def load_fields_yaml(fields_path):
     with fields_path.open(encoding="utf-8") as f:
-        data = yaml.safe_load(f)
-    items = [
-        (field["name"], category["category"], field.get("required", False))
-        for category in data.get("field_categories", [])
-        for field in category.get("fields", [])
-    ]
+        data = yaml.safe_load(f) or {}
+    items = []  # (field_name, category, required)
+    categories = data.get("field_categories")
+    if isinstance(categories, list):
+        # Variante A: field_categories: [{category: ..., fields: [...]}]
+        for category in categories:
+            if isinstance(category, dict):
+                name = category.get("category", "Unbekannt")
+                items += [(f, name, req) for f, req in _iter_fields(category.get("fields", []))]
+    else:
+        # Variante B: Gruppen-Keys auf oberster Ebene, jeder mit eigener Feldliste
+        for name, group in data.items():
+            if name not in _RESERVED_TOP_KEYS:
+                items += [(f, name, req) for f, req in _iter_fields(group)]
+    if not items:
+        print(f"[FEHLER] Keine Felddefinitionen in {fields_path} gefunden - Struktur prüfen")
+        sys.exit(1)
     all_fields = {name for name, _, _ in items}
     required_fields = {name for name, _, required in items if required}
     field_categories = {name: category for name, category, _ in items}
     return all_fields, required_fields, field_categories
 
 
-def extract_json_fields(data, category_mapping=None):
-    category_mapping = CATEGORY_MAPPING if category_mapping is None else category_mapping
-    nested_keys = {k for keys in category_mapping.values() for k in keys}
+def extract_json_fields(data, all_fields):
+    """Sammelt die im Ergebnis-JSON vorhandenen Feldnamen.
+
+    Ein dict-Wert gilt als Kategoriegruppe (wird durchlaufen), sofern sein Key kein
+    definierter Feldname ist. So landen Gruppennamen nie in der Feldmenge, egal wie sie
+    im jeweiligen Thema heißen.
+    """
     fields = set()
-    stack = [(data, True)]
+    stack = [data]
     while stack:
-        obj, is_category_level = stack.pop()
+        obj = stack.pop()
         if isinstance(obj, dict):
             for k, v in obj.items():
                 if k in _SKIP_KEYS:
                     continue
-                if is_category_level and k in nested_keys:
-                    if isinstance(v, dict):
-                        stack.append((v, True))
+                if isinstance(v, dict) and k not in all_fields:
+                    stack.append(v)
                     continue
                 fields.add(k)
         elif isinstance(obj, list):
-            stack.extend((item, is_category_level) for item in obj if isinstance(item, dict))
+            stack.extend(item for item in obj if isinstance(item, dict))
     return fields
 
 
 def validate_json(json_path, all_fields, required_fields, field_categories):
     with json_path.open(encoding="utf-8") as f:
         data = json.load(f)
-    json_fields = extract_json_fields(data)
+    json_fields = extract_json_fields(data, all_fields)
     covered = all_fields & json_fields
     missing = all_fields - json_fields
     extra = json_fields - all_fields
@@ -74,7 +96,7 @@ def validate_json(json_path, all_fields, required_fields, field_categories):
         "covered": len(covered),
         "missing": len(missing),
         "extra": len(extra),
-        "coverage_rate": len(covered) / len(all_fields) * 100 if all_fields else 100,
+        "coverage_rate": len(covered) / len(all_fields) * 100,
         "missing_required": sorted(missing_required),
         "missing_optional": sorted(missing - required_fields),
         "missing_by_category": {k: sorted(v) for k, v in missing_by_category.items()},
