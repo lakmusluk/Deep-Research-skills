@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TMP_HOME="$(mktemp -d)"
+trap 'rm -rf "$TMP_HOME"' EXIT
+
+assert_file() {
+  [[ -f "$1" ]] || { echo "expected $1 to exist" >&2; exit 1; }
+}
+
+assert_grep() {  # file, pattern
+  grep -qF "$2" "$1" || { echo "expected '$2' in $1" >&2; exit 1; }
+}
+
+refute_grep() {  # file, pattern
+  if grep -qF "$2" "$1"; then echo "did not expect '$2' in $1" >&2; exit 1; fi
+}
+
+HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" claude en
+HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" opencode en
+HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" codex de
+
+AGENTS=(
+  "$TMP_HOME/.claude/agents/web-search-agent.md"
+  "$TMP_HOME/.config/opencode/agents/web-search.md"
+  "$TMP_HOME/.codex/agents/web-researcher.toml"
+)
+for agent in "${AGENTS[@]}"; do
+  assert_file "$agent"
+  refute_grep "$agent" "{{BODY}}"
+  refute_grep "$agent" "{{MODULES_DIR}}"
+  assert_grep "$agent" "elite internet researcher"
+  assert_grep "$agent" "german-tech.md"
+done
+
+assert_grep "${AGENTS[0]}" "name: web-search-agent"
+assert_grep "${AGENTS[0]}" "~/.claude/agents/web-search-modules/"
+assert_grep "${AGENTS[1]}" "mode: subagent"
+assert_grep "${AGENTS[1]}" "~/.config/opencode/agents/web-search-modules/"
+assert_grep "${AGENTS[2]}" "DONT USE ANY SKILLS."
+assert_grep "${AGENTS[2]}" "~/.codex/agents/web-search-modules/"
+
+for dir in "$TMP_HOME/.claude/agents" "$TMP_HOME/.config/opencode/agents" "$TMP_HOME/.codex/agents"; do
+  assert_file "$dir/web-search-modules/german-tech.md"
+done
+
+# Claude skills install verbatim; the OpenCode run shares that directory.
+assert_grep "$TMP_HOME/.claude/skills/research/SKILL.md" "allowed-tools:"
+assert_grep "$TMP_HOME/.claude/skills/research/SKILL.md" "AskUserQuestion"
+
+# Codex skills are the same sources with the platform differences applied.
+CODEX_SKILL="$TMP_HOME/.codex/skills/research/SKILL.md"
+assert_file "$CODEX_SKILL"
+assert_file "$TMP_HOME/.codex/skills/research/validate_json.py"
+refute_grep "$CODEX_SKILL" "allowed-tools:"
+refute_grep "$CODEX_SKILL" "user-invocable:"
+refute_grep "$CODEX_SKILL" "AskUserQuestion"
+assert_grep "$CODEX_SKILL" "request_user_input"
+assert_grep "$TMP_HOME/.codex/skills/research-deep/SKILL.md" "~/.codex/skills/research/validate_json.py"
+assert_grep "$CODEX_SKILL" "Vorrecherche"   # the de set was requested
+assert_grep "$TMP_HOME/.codex/config.toml" "multi_agent = true"
+
+echo "install test passed"
