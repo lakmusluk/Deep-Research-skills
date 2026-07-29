@@ -1,6 +1,6 @@
 # Deep Research Skill for Claude Code / OpenCode / Codex
 
-[English](README.md) | [中文](README.zh.md)
+[English](README.md) | [Deutsch](README.de.md)
 
 > If you find this project helpful, please give it a star! :star:
 
@@ -29,8 +29,8 @@ cd deep-research-skills
 # English version
 cp -r skills/research-en/* ~/.claude/skills/
 
-# Chinese version
-cp -r skills/research-zh/* ~/.claude/skills/
+# German version
+cp -r skills/research-de/* ~/.claude/skills/
 
 # Required: Install agent and modules
 cp agents/web-search-agent.md ~/.claude/agents/
@@ -43,7 +43,7 @@ pip install pyyaml
 ### OpenCode (default: gpt-5.4)
 ```bash
 # Skills (same as Claude Code)
-cp -r skills/research-en/* ~/.claude/skills/   # or research-zh for Chinese
+cp -r skills/research-en/* ~/.claude/skills/   # or research-de for German
 
 # Required: Enable web search for current shell
 export OPENCODE_ENABLE_EXA=1
@@ -68,9 +68,9 @@ pip install pyyaml
 mkdir -p ~/.codex/skills ~/.codex/agents
 cp -r skills/research-codex-en/* ~/.codex/skills/
 
-# Chinese version
+# German version
 mkdir -p ~/.codex/skills ~/.codex/agents
-cp -r skills/research-codex-zh/* ~/.codex/skills/
+cp -r skills/research-codex-de/* ~/.codex/skills/
 
 # Required: Install web researcher agent and modules
 cp agents-codex/web-researcher.toml ~/.codex/agents/

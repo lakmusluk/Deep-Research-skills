@@ -1,0 +1,175 @@
+# Deep Research Skill for Claude Code / OpenCode / Codex
+
+[English](README.md) | [Deutsch](README.de.md)
+
+> Wenn dir das Projekt hilft, lass gern einen Star da! :star:
+
+> Inspiriert von [RhinoInsight: Improving Deep Research through Control Mechanisms for Model Behavior and Context](https://arxiv.org/abs/2511.18743)
+
+Ein strukturierter Recherche-Workflow als Skill für Claude Code, OpenCode und Codex. Die Recherche läuft in zwei Phasen: Outline-Generierung (erweiterbar) und Tiefenrecherche. Durch das Human-in-the-Loop-Design behältst du in jeder Phase die genaue Kontrolle.
+
+![Deep Research Skills Workflow](workflow.png)
+
+## Einsatzszenarien
+
+- **Akademische Recherche**: Literaturüberblick, Benchmark-Auswertung, Quellenanalyse
+- **Technische Recherche**: Technologievergleich, Framework-Bewertung, Tool-Auswahl
+- **Marktrecherche**: Wettbewerbsanalyse, Branchentrends, Produktvergleich
+- **Due Diligence**: Unternehmensrecherche, Investitionsanalyse, Risikobewertung
+
+## Installation
+
+```bash
+git clone https://github.com/Weizhena/deep-research-skills.git
+cd deep-research-skills
+```
+
+### Claude Code
+```bash
+# Deutsche Version
+cp -r skills/research-de/* ~/.claude/skills/
+
+# Englische Version
+cp -r skills/research-en/* ~/.claude/skills/
+
+# Erforderlich: Agent und Module installieren
+cp agents/web-search-agent.md ~/.claude/agents/
+cp -r agents/web-search-modules ~/.claude/agents/
+
+# Erforderlich: Python-Abhängigkeit installieren
+pip install pyyaml
+```
+
+### OpenCode (Standard: gpt-5.4)
+```bash
+# Skills (wie bei Claude Code)
+cp -r skills/research-de/* ~/.claude/skills/   # oder research-en für Englisch
+
+# Erforderlich: Web-Suche für die aktuelle Shell aktivieren
+export OPENCODE_ENABLE_EXA=1
+
+# Optional: dauerhaft setzen
+echo 'export OPENCODE_ENABLE_EXA=1' >> ~/.bashrc
+source ~/.bashrc
+
+# Erforderlich: Agent und Module installieren
+cp agents/web-search-opencode.md ~/.config/opencode/agents/web-search.md
+cp -r agents/web-search-modules ~/.config/opencode/agents/
+
+# Erforderlich: Python-Abhängigkeit installieren
+pip install pyyaml
+```
+
+> **Wichtig**: In OpenCode braucht die Websearch jedes Modells `OPENCODE_ENABLE_EXA=1`. Ein einfaches `export` gilt nur für die aktuelle Shell; erst der Eintrag in `~/.bashrc` ist dauerhaft. Ohne die Variable steht nur `web fetch` zur Verfügung, was für die Tiefenrecherche deutlich schwächer ist.
+
+### Codex
+```bash
+# Englische Version
+mkdir -p ~/.codex/skills ~/.codex/agents
+cp -r skills/research-codex-en/* ~/.codex/skills/
+
+# Deutsche Version
+mkdir -p ~/.codex/skills ~/.codex/agents
+cp -r skills/research-codex-de/* ~/.codex/skills/
+
+# Erforderlich: Web-Researcher-Agent und Module installieren
+cp agents-codex/web-researcher.toml ~/.codex/agents/
+cp -r agents-codex/web-search-modules ~/.codex/agents/
+
+# Erforderlich: Python-Abhängigkeit installieren
+pip install pyyaml
+```
+
+`~/.codex/config.toml` auf eine der beiden folgenden Arten anlegen oder aktualisieren:
+
+**Variante A: Automatisches Skript**
+
+```bash
+cd deep-research-skills
+bash scripts/install-codex.sh
+```
+
+**Variante B: Manuelle Bearbeitung**
+
+```toml
+suppress_unstable_features_warning = true
+
+[features]
+multi_agent = true
+default_mode_request_user_input = true
+
+[agents.web_researcher]
+description = "Use this agent when you need to research information on the internet, particularly for debugging issues, finding solutions to technical problems, or gathering comprehensive information from multiple sources. This agent excels at finding relevant discussions. Use when you need creative search strategies, thorough investigation, or compilation of findings from multiple sources."
+config_file = "agents/web-researcher.toml"
+```
+
+## Befehle
+
+> **Claude Code 2.1.0+**: Der direkte Aufruf per `/skill-name` wird jetzt unterstützt!
+>
+> **Ältere Versionen**: Stattdessen das Format `run /skill-name` verwenden.
+>
+> **Codex**: Du kannst diese Skills über `/skills` -> `List Skills` auslösen oder einfach danach fragen, z. B. `Use the research skill to build an outline for AI Agent Demo 2025`.
+
+| Befehl (2.1.0+) | Beschreibung |
+|-----------------|--------------|
+| `/research` | Recherche-Outline mit Items und Feldern erzeugen |
+| `/research-add-items` | Weitere Rechercheobjekte zum bestehenden Outline hinzufügen |
+| `/research-add-fields` | Weitere Felddefinitionen zum bestehenden Outline hinzufügen |
+| `/research-deep` | Jedes Item mit parallelen Agents tiefenrecherchieren |
+| `/research-report` | Markdown-Bericht aus den JSON-Ergebnissen erzeugen |
+
+## Workflow & Beispiel
+
+> **Beispiel**: Recherche zu "AI Agent Demo 2025"
+
+### Phase 1: Outline erzeugen
+```
+/research AI Agent Demo 2025
+```
+💡 **Was passiert**: Du nennst dein Thema → es erstellt dir eine Recherche-Liste
+
+Für Codex kannst du es so formulieren:
+```
+Use the research skill to build an outline for AI Agent Demo 2025
+```
+
+**Du bekommst**: eine Liste von 17 zu recherchierenden AI Agents (ChatGPT Agent, Claude Computer Use, Cursor usw.) + welche Infos je Agent gesammelt werden
+
+### (Optional) Nicht zufrieden? Mehr hinzufügen
+```
+/research-add-items
+/research-add-fields
+```
+💡 **Was passiert**: weitere Rechercheobjekte oder Felddefinitionen ergänzen
+
+### Phase 2: Tiefenrecherche
+```
+/research-deep
+```
+💡 **Was passiert**: die KI durchsucht das Web für jedes Item, eines nach dem anderen
+
+**Du bekommst**: Detailinfos zu jedem Agent (Unternehmen, Release-Datum, Preise, technische Daten, Bewertungen ...)
+
+### Phase 3: Bericht erzeugen
+```
+/research-report
+```
+💡 **Was passiert**: alle Daten → ein aufbereiteter Bericht
+
+**Du bekommst**: `report.md` - einen vollständigen Markdown-Bericht mit Inhaltsverzeichnis, direkt lesbar oder teilbar
+
+## Fragen?
+
+Wenn etwas unklar ist, lass dir das Projekt von Claude Code, OpenCode oder Codex erklären:
+```
+Erkläre mir dieses Projekt: https://github.com/Weizhena/deep-research-skills
+```
+
+## Referenzen
+
+- RhinoInsight: Improving Deep Research through Control Mechanisms for Model Behavior and Context
+
+## Lizenz
+
+MIT
