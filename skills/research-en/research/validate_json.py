@@ -13,21 +13,11 @@ _SKIP_KEYS = {"_source_file", "uncertain"}
 _RESERVED_TOP_KEYS = {"topic", "items", "execution", "uncertain", "access_blocked", "field_categories"}
 
 
-def _iter_fields(container):
-    """Yield (field_name, required) from one category's field container."""
-    if isinstance(container, list):
-        for field in container:
-            if isinstance(field, str):
-                yield field, False
-            elif isinstance(field, dict) and "name" in field:
-                yield field["name"], bool(field.get("required", False))
-    elif isinstance(container, dict):
-        inner = container.get("fields")
-        if isinstance(inner, (list, dict)):
-            yield from _iter_fields(inner)
-        else:
-            for name, spec in container.items():
-                yield name, isinstance(spec, dict) and bool(spec.get("required", False))
+def _iter_fields(fields):
+    """Yield (field_name, required) from one category's field list."""
+    for field in fields or []:
+        if isinstance(field, dict) and "name" in field:
+            yield field["name"], bool(field.get("required", False))
 
 
 def load_fields_yaml(fields_path):
@@ -138,11 +128,6 @@ def main():
     parser.add_argument("--quiet", "-q", action="store_true", help="Show summary only")
     args = parser.parse_args()
     fields_path = Path(args.fields)
-    if not fields_path.exists():
-        for p in (Path.cwd() / "fields.yaml", Path.cwd().parent / "fields.yaml"):
-            if p.exists():
-                fields_path = p
-                break
     if not fields_path.exists():
         print(f"[ERROR] fields.yaml not found: {fields_path}")
         sys.exit(1)
