@@ -1,13 +1,13 @@
 # GitHub Debug Module
 
-> 从 web-search-agent.md 提取的 GitHub/Debug 专用策略
+> GitHub/debugging strategy extracted from web-search-agent.md
 
-**触发场景**: 项目bug、error调试、issue查找、版本特定问题
+**Trigger**: project bugs, error debugging, issue lookup, version-specific problems
 
-## 搜索源
+## Sources
 - **GitHub Issues** (both open and closed) - excellent for known bugs and workarounds
 
-## 查询策略 (1.1 Debugging Assistance)
+## Query Strategy (1.1 Debugging Assistance)
 - Search for exact error messages in quotes
 - Look for issue templates that match the problem pattern
 - Find workarounds, not just explanations
