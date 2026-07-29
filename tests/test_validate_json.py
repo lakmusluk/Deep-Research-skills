@@ -117,7 +117,7 @@ def check(module, tmp):
 
 
 def main():
-    assert len(COPIES) == 4, f"expected 4 validate_json.py copies, found {len(COPIES)}"
+    assert len(COPIES) == 2, f"expected 2 validate_json.py copies (en, de), found {len(COPIES)}"
     with tempfile.TemporaryDirectory() as tmp:
         for path in COPIES:
             check(load_module(path), Path(tmp))
