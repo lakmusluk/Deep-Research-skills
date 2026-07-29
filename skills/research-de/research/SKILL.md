@@ -66,46 +66,7 @@ Strukturierte Ergebnisse direkt zurückgeben (keine Dateien schreiben):
 """
 ```
 
-**One-shot-Beispiel** (angenommen, recherchiert wird die Geschichte des AI Coding):
-```
-## Aufgabe
-Recherchethema: Geschichte des AI Coding
-Aktuelles Datum: 2025-12-30
-
-Ergänze auf Basis des folgenden ersten Frameworks die neuesten Items und empfohlene Recherchefelder.
-
-## Vorhandenes Framework
-### Items-Liste
-1. GitHub Copilot: Von Microsoft/GitHub entwickelt, erster verbreiteter AI-Coding-Assistent
-2. Cursor: AI-first IDE, basiert auf VSCode
-...
-
-### Feld-Framework
-- Basisinfos: name, release_date, company
-- Technische Merkmale: underlying_model, context_window
-...
-
-## Ziele
-1. Prüfen, ob in den vorhandenen Items wichtige Objekte fehlen
-2. Items um die fehlenden Objekte ergänzen
-3. Weiter nach Items zu Geschichte des AI Coding innerhalb von seit 2024 suchen und ergänzen
-4. Neue Felder ergänzen
-
-## Anforderungen an die Ausgabe
-Strukturierte Ergebnisse direkt zurückgeben (keine Dateien schreiben):
-
-### Ergänzte Items
-- item_name: Kurze Begründung (warum es aufgenommen werden sollte)
-...
-
-### Empfohlene zusätzliche Felder
-- field_name: Feldbeschreibung (warum diese Dimension nötig ist)
-...
-
-### Quellen
-- [Quelle1](url1)
-- [Quelle2](url2)
-```
+Die Variablen in {xxx} durch die ermittelten Werte ersetzen und den restlichen Text wörtlich übernehmen - nicht umformulieren.
 
 ### Step 3: Nutzer nach vorhandenen Feldern fragen
 Mit AskUserQuestion fragen, ob der Nutzer eine bereits definierte Felddatei hat. Falls ja, lesen und zusammenführen.

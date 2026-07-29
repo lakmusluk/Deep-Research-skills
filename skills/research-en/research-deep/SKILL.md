@@ -58,30 +58,7 @@ Task is complete only after validation passes.
 """
 ```
 
-**One-shot Example** (assuming researching GitHub Copilot):
-```
-## Task
-Research name: GitHub Copilot
-category: International Product
-description: Developed by Microsoft/GitHub, first mainstream AI coding assistant, ~40% market share, output structured JSON to {project_dir}/results/GitHub_Copilot.json
-
-## Field Definitions
-Read {project_dir}/fields.yaml to get all field definitions
-
-## Output Requirements
-1. Output JSON according to fields defined in fields.yaml
-2. Mark uncertain field values with [uncertain]
-3. Add uncertain array at the end of JSON, listing all uncertain field names
-4. All field values must be in English
-
-## Output Path
-{project_dir}/results/GitHub_Copilot.json
-
-## Validation
-After completing JSON output, run validation script to ensure complete field coverage:
-python ~/.claude/skills/research/validate_json.py -f {project_dir}/fields.yaml -j {project_dir}/results/GitHub_Copilot.json
-Task is complete only after validation passes.
-```
+Substitute the {xxx} variables with their retrieved values and reproduce the rest verbatim - do not paraphrase.
 
 ### Step 4: Wait and Monitor
 - Wait for current batch to complete

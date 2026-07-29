@@ -66,46 +66,7 @@ Return structured results directly (do not write files):
 """
 ```
 
-**One-shot Example** (assuming researching AI Coding History):
-```
-## Task
-Research topic: AI Coding History
-Current date: 2025-12-30
-
-Based on the following initial framework, supplement latest items and recommended research fields.
-
-## Existing Framework
-### Items List
-1. GitHub Copilot: Developed by Microsoft/GitHub, first mainstream AI coding assistant
-2. Cursor: AI-first IDE, based on VSCode
-...
-
-### Field Framework
-- Basic Info: name, release_date, company
-- Technical Features: underlying_model, context_window
-...
-
-## Goals
-1. Verify if existing items are missing important objects
-2. Supplement items based on missing objects
-3. Continue searching for AI Coding History related items within since 2024 and supplement
-4. Supplement new fields
-
-## Output Requirements
-Return structured results directly (do not write files):
-
-### Supplementary Items
-- item_name: Brief explanation (why it should be added)
-...
-
-### Recommended Supplementary Fields
-- field_name: Field description (why this dimension is needed)
-...
-
-### Sources
-- [Source1](url1)
-- [Source2](url2)
-```
+Substitute the {xxx} variables with their retrieved values and reproduce the rest verbatim - do not paraphrase.
 
 ### Step 3: Ask User for Existing Fields
 Use AskUserQuestion to ask if user has existing field definition file, if so read and merge.

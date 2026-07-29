@@ -58,30 +58,7 @@ Die Aufgabe gilt erst als erledigt, wenn die Validierung erfolgreich ist.
 """
 ```
 
-**One-shot-Beispiel** (angenommen, recherchiert wird GitHub Copilot):
-```
-## Aufgabe
-Recherchiere name: GitHub Copilot
-category: Internationales Produkt
-description: Von Microsoft/GitHub entwickelt, erster verbreiteter AI-Coding-Assistent, Marktanteil ca. 40 % und schreibe strukturiertes JSON nach {project_dir}/results/GitHub_Copilot.json
-
-## Felddefinitionen
-{project_dir}/fields.yaml lesen, um alle Felddefinitionen zu erhalten
-
-## Anforderungen an die Ausgabe
-1. JSON gemäß den in fields.yaml definierten Feldern ausgeben
-2. Unsichere Feldwerte mit [uncertain] markieren
-3. Am Ende des JSON ein Array uncertain ergänzen, das alle unsicheren Feldnamen auflistet
-4. Alle Feldwerte müssen auf Deutsch ausgegeben werden (die Recherche selbst darf auf Englisch erfolgen, die endgültigen JSON-Werte sind aber deutsch)
-
-## Ausgabepfad
-{project_dir}/results/GitHub_Copilot.json
-
-## Validierung
-Nach der JSON-Ausgabe das Validierungsskript ausführen, um die vollständige Feldabdeckung sicherzustellen:
-python ~/.claude/skills/research/validate_json.py -f {project_dir}/fields.yaml -j {project_dir}/results/GitHub_Copilot.json
-Die Aufgabe gilt erst als erledigt, wenn die Validierung erfolgreich ist.
-```
+Die Variablen in {xxx} durch die ermittelten Werte ersetzen und den restlichen Text wörtlich übernehmen - nicht umformulieren.
 
 ### Step 4: Warten und überwachen
 - Auf den Abschluss des aktuellen Batches warten
