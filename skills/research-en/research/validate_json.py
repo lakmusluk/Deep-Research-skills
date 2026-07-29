@@ -8,7 +8,9 @@ from pathlib import Path
 
 import yaml
 
-_SKIP_KEYS = {"_source_file", "uncertain"}
+_SKIP_KEYS = {"_source_file", "uncertain", "access_blocked"}
+# Arrays every result JSON must carry, even when empty.
+_REQUIRED_ARRAYS = ("uncertain", "access_blocked")
 # Top-level fields.yaml keys that are config, not field groups.
 _RESERVED_TOP_KEYS = {"topic", "items", "execution", "uncertain", "access_blocked", "field_categories"}
 
@@ -71,6 +73,7 @@ def extract_json_fields(data, all_fields):
 def validate_json(json_path, all_fields, required_fields, field_categories):
     with json_path.open(encoding="utf-8") as f:
         data = json.load(f)
+    missing_arrays = [k for k in _REQUIRED_ARRAYS if not isinstance(data.get(k), list)]
     json_fields = extract_json_fields(data, all_fields)
     covered = all_fields & json_fields
     missing = all_fields - json_fields
@@ -90,7 +93,8 @@ def validate_json(json_path, all_fields, required_fields, field_categories):
         "missing_optional": sorted(missing - required_fields),
         "missing_by_category": {k: sorted(v) for k, v in missing_by_category.items()},
         "extra_fields": sorted(extra),
-        "valid": len(missing_required) == 0,
+        "missing_arrays": missing_arrays,
+        "valid": len(missing_required) == 0 and not missing_arrays,
     }
 
 
@@ -101,6 +105,9 @@ def print_result(result, verbose=True):
     print(f"[{status}] {result['file']}")
     print(line)
     print(f"Coverage: {result['coverage_rate']:.1f}% ({result['covered']}/{result['total_defined']})")
+    if result["missing_arrays"]:
+        print(f"\n[ERROR] Missing required arrays ({len(result['missing_arrays'])}):")
+        print("\n".join(f"  - {k}" for k in result["missing_arrays"]))
     if result["missing_required"]:
         print(f"\n[ERROR] Missing required fields ({len(result['missing_required'])}):")
         print("\n".join(f"  - {f}" for f in result["missing_required"]))

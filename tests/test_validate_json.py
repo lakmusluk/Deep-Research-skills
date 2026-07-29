@@ -48,6 +48,7 @@ NESTED_JSON = {
     "id_mapping": {"item_id": "1", "canonical_name": "Docker"},
     "yocto_correctness": {"check_userns": "yes", "sanity_bbclass": "[uncertain]"},
     "uncertain": ["sanity_bbclass"],
+    "access_blocked": [],
 }
 
 FLAT_JSON = {
@@ -56,9 +57,18 @@ FLAT_JSON = {
     "check_userns": "yes",
     "sanity_bbclass": "no",
     "_source_file": "x.json",
+    "uncertain": [],
+    "access_blocked": [
+        {
+            "url": "https://ieeexplore.ieee.org/document/123",
+            "reason": "paywall",
+            "what_was_visible": "abstract_only",
+            "fields_affected": ["check_userns"],
+        }
+    ],
 }
 
-INCOMPLETE_JSON = {"id_mapping": {"canonical_name": "Docker"}}
+INCOMPLETE_JSON = {"id_mapping": {"canonical_name": "Docker"}, "uncertain": [], "access_blocked": []}
 
 
 def load_module(path):
@@ -106,6 +116,20 @@ def check(module, tmp):
 
     # A defined field holding a dict is a value, not a group: don't descend into it.
     assert module.extract_json_fields({"pricing": {"free": 0}}, {"pricing"}) == {"pricing"}
+
+    # A populated access_blocked is metadata, never a field or an extra field.
+    r = result(FIELDS_CATEGORIES, FLAT_JSON)
+    assert r["extra_fields"] == [], r
+
+    # Both arrays must be present, even when empty; either one missing fails the gate.
+    for dropped in ("uncertain", "access_blocked"):
+        payload = {k: v for k, v in NESTED_JSON.items() if k != dropped}
+        r = result(FIELDS_TOP_LEVEL, payload)
+        assert r["missing_arrays"] == [dropped], r
+        assert not r["valid"], r
+    # A non-list value does not satisfy the requirement either.
+    r = result(FIELDS_TOP_LEVEL, {**NESTED_JSON, "access_blocked": None})
+    assert r["missing_arrays"] == ["access_blocked"], r
 
     # No field definitions at all must fail loudly instead of passing vacuously.
     try:
