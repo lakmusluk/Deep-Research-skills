@@ -29,10 +29,16 @@ install_modules() {  # $1 = target dir
   cp "$ROOT"/agents/web-search-modules/*.md "$1"
 }
 
+install_validator() {  # $1 = target skills dir
+  # One validator for every language: only agents read its output.
+  cp "$ROOT/skills/validate_json.py" "$1/research/"
+}
+
 case "$PLATFORM" in
   claude)
     mkdir -p ~/.claude/skills ~/.claude/agents
     cp -r "$SKILLS_SRC"/* ~/.claude/skills/
+    install_validator ~/.claude/skills
     render_agent "$ROOT/agents/platforms/claude.md" '~/.claude/agents/web-search-modules/' \
       > ~/.claude/agents/web-search-agent.md
     install_modules ~/.claude/agents/web-search-modules
@@ -41,6 +47,7 @@ case "$PLATFORM" in
     # OpenCode reads the skills from the Claude skills directory.
     mkdir -p ~/.claude/skills ~/.config/opencode/agents
     cp -r "$SKILLS_SRC"/* ~/.claude/skills/
+    install_validator ~/.claude/skills
     render_agent "$ROOT/agents/platforms/opencode.md" '~/.config/opencode/agents/web-search-modules/' \
       > ~/.config/opencode/agents/web-search.md
     install_modules ~/.config/opencode/agents/web-search-modules
@@ -50,9 +57,6 @@ case "$PLATFORM" in
     for skill in "$SKILLS_SRC"/*/; do
       name="$(basename "$skill")"
       mkdir -p ~/.codex/skills/"$name"
-      for extra in "$skill"*.py; do
-        if [[ -e "$extra" ]]; then cp "$extra" ~/.codex/skills/"$name"/; fi
-      done
       # Codex has no frontmatter tool declarations, asks via request_user_input,
       # and installs the skills under ~/.codex.
       sed -e '/^user-invocable: true$/d' \
@@ -61,6 +65,7 @@ case "$PLATFORM" in
           -e 's#~/\.claude/skills#~/.codex/skills#g' \
           "$skill/SKILL.md" > ~/.codex/skills/"$name"/SKILL.md
     done
+    install_validator ~/.codex/skills
     render_agent "$ROOT/agents/platforms/codex.toml" '~/.codex/agents/web-search-modules/' \
       > ~/.codex/agents/web-researcher.toml
     install_modules ~/.codex/agents/web-search-modules

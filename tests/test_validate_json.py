@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Self-check for validate_json.py, run against every language/platform copy.
+"""Self-check for validate_json.py.
 
     python tests/test_validate_json.py
 """
@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-COPIES = sorted(ROOT.glob("skills/research-*/research/validate_json.py"))
+VALIDATOR = ROOT / "skills" / "validate_json.py"
 
 # Domain-specific group names, i.e. what a real topic looks like - not the example domain.
 FIELDS_TOP_LEVEL = """\
@@ -73,7 +73,7 @@ INCOMPLETE_JSON = {"id_mapping": {"canonical_name": "Docker"}, "uncertain": [], 
 
 
 def load_module(path):
-    spec = importlib.util.spec_from_file_location(f"vj_{path.parent.parent.name}", path)
+    spec = importlib.util.spec_from_file_location(path.stem, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -142,11 +142,8 @@ def check(module, tmp):
 
 
 def main():
-    assert len(COPIES) == 2, f"expected 2 validate_json.py copies (en, de), found {len(COPIES)}"
     with tempfile.TemporaryDirectory() as tmp:
-        for path in COPIES:
-            check(load_module(path), Path(tmp))
-            print(f"ok  {path.relative_to(ROOT).as_posix()}")
+        check(load_module(VALIDATOR), Path(tmp))
     print("validate_json test passed")
 
 
