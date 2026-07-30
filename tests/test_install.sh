@@ -49,6 +49,7 @@ for dir in "$TMP_HOME/.claude/agents" "$TMP_HOME/.config/opencode/agents" "$TMP_
 done
 
 # Claude skills install verbatim; the OpenCode run shares that directory.
+assert_file "$TMP_HOME/.claude/skills/research/validate_json.py"
 assert_grep "$TMP_HOME/.claude/skills/research/SKILL.md" "allowed-tools:"
 assert_grep "$TMP_HOME/.claude/skills/research/SKILL.md" "AskUserQuestion"
 
