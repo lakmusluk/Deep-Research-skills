@@ -3,7 +3,6 @@
 
 import json
 import sys
-from collections import defaultdict
 from pathlib import Path
 
 import yaml
@@ -25,26 +24,22 @@ def _iter_fields(fields):
 def load_fields_yaml(fields_path):
     with fields_path.open(encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
-    items = []  # (field_name, category, required)
+    items = []  # (field_name, required)
     categories = data.get("field_categories")
     if isinstance(categories, list):
         # Shape A: field_categories: [{category: ..., fields: [...]}]
         for category in categories:
             if isinstance(category, dict):
-                name = category.get("category", "Unknown")
-                items += [(f, name, req) for f, req in _iter_fields(category.get("fields", []))]
+                items += _iter_fields(category.get("fields", []))
     else:
         # Shape B: top-level group keys, each holding its own field list
         for name, group in data.items():
             if name not in _RESERVED_TOP_KEYS:
-                items += [(f, name, req) for f, req in _iter_fields(group)]
+                items += _iter_fields(group)
     if not items:
         print(f"[ERROR] No field definitions found in {fields_path} - check its structure")
         sys.exit(1)
-    all_fields = {name for name, _, _ in items}
-    required_fields = {name for name, _, required in items if required}
-    field_categories = {name: category for name, category, _ in items}
-    return all_fields, required_fields, field_categories
+    return {name for name, _ in items}, {name for name, required in items if required}
 
 
 def extract_json_fields(data, all_fields):
@@ -70,7 +65,7 @@ def extract_json_fields(data, all_fields):
     return fields
 
 
-def validate_json(json_path, all_fields, required_fields, field_categories):
+def validate_json(json_path, all_fields, required_fields):
     with json_path.open(encoding="utf-8") as f:
         data = json.load(f)
     missing_arrays = [k for k in _REQUIRED_ARRAYS if not isinstance(data.get(k), list)]
@@ -79,9 +74,6 @@ def validate_json(json_path, all_fields, required_fields, field_categories):
     missing = all_fields - json_fields
     extra = json_fields - all_fields
     missing_required = missing & required_fields
-    missing_by_category = defaultdict(list)
-    for field in missing:
-        missing_by_category[field_categories.get(field, "Unknown")].append(field)
     return {
         "file": json_path.name,
         "total_defined": len(all_fields),
@@ -91,7 +83,6 @@ def validate_json(json_path, all_fields, required_fields, field_categories):
         "coverage_rate": len(covered) / len(all_fields) * 100,
         "missing_required": sorted(missing_required),
         "missing_optional": sorted(missing - required_fields),
-        "missing_by_category": {k: sorted(v) for k, v in missing_by_category.items()},
         "extra_fields": sorted(extra),
         "missing_arrays": missing_arrays,
         "valid": len(missing_required) == 0 and not missing_arrays,
@@ -112,12 +103,8 @@ def print_result(result, verbose=True):
         print(f"\n[ERROR] Missing required fields ({len(result['missing_required'])}):")
         print("\n".join(f"  - {f}" for f in result["missing_required"]))
     if verbose and result["missing_optional"]:
-        missing_required = set(result["missing_required"])
         print(f"\n[WARN] Missing optional fields ({len(result['missing_optional'])}):")
-        for cat in sorted(result["missing_by_category"]):
-            optional = [f for f in result["missing_by_category"][cat] if f not in missing_required]
-            if optional:
-                print(f"  [{cat}]: {', '.join(optional)}")
+        print(f"  {', '.join(result['missing_optional'])}")
     if verbose and result["extra_fields"]:
         extra = result["extra_fields"]
         print(f"\n[INFO] Extra fields ({len(extra)}):")
@@ -139,7 +126,7 @@ def main():
         print(f"[ERROR] fields.yaml not found: {fields_path}")
         sys.exit(1)
     print(f"Field definition file: {fields_path}")
-    all_fields, required_fields, field_categories = load_fields_yaml(fields_path)
+    all_fields, required_fields = load_fields_yaml(fields_path)
     print(f"Total fields: {len(all_fields)} (required: {len(required_fields)}, optional: {len(all_fields) - len(required_fields)})")
     json_files = (
         [Path(p) for p in args.json]
@@ -154,7 +141,7 @@ def main():
         if not json_path.exists():
             print(f"[WARN] File not found: {json_path}")
             continue
-        result = validate_json(json_path, all_fields, required_fields, field_categories)
+        result = validate_json(json_path, all_fields, required_fields)
         results.append(result)
         print_result(result, verbose=not args.quiet)
     line = "=" * 60
