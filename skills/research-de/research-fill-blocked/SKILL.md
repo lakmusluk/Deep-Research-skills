@@ -14,14 +14,14 @@ allowed-tools: Bash, Read, Write, Glob, Task, AskUserQuestion
 
 ### Step 1: Blockierte Quellen sammeln
 - Im aktuellen Arbeitsverzeichnis `*/outline.yaml` finden, topic und execution.output_dir lesen
-- Jede Ergebnis-JSON in output_dir lesen und die access_blocked-Arrays vereinigen, dabei nach url deduplizieren
+- Jede Ergebnis-JSON in output_dir lesen und die access_blocked-Arrays vereinigen, dabei nach Arbeit gruppieren statt nach url: dieselbe DOI oder derselbe Verlagsdatensatz über einen Mirror-Host ist eine Arbeit mit mehreren urls. Viermal nach derselben Arbeit zu fragen sind vier Gelegenheiten für den Nutzer aufzugeben
 - Einträge überspringen, die schon resolved_from enthalten - die wurden in einem früheren Lauf repariert
 - Einträge mit read_instead behalten und beim Auflisten die genutzte Kopie benennen: der
   Wert existiert, er beruht nur nicht auf dem kanonischen Text
 - Bleibt nichts übrig: "keine offenen blockierten Quellen" melden und beenden
 
 ### Step 2: Pro Eintrag fragen
-Die Einträge nach reason gruppiert auflisten, jeweils mit url, what_was_visible, read_instead falls gesetzt, sowie den betroffenen Items und Feldern. Dann pro Eintrag mit AskUserQuestion fragen, wie der Nutzer die Quelle bereitstellen kann:
+Die Einträge nach reason gruppiert auflisten, jeweils mit allen urls, what_was_visible, read_instead falls gesetzt, sowie den betroffenen Items und Feldern. Dann pro Eintrag mit AskUserQuestion fragen, wie der Nutzer die Quelle bereitstellen kann:
 - **Dateipfad**: einen plausiblen Treffer aus `{project_dir}/sources/` als Antwortvorschlag vorbelegen
 - **Eingefügter Text**: den Text nach `{project_dir}/sources/{url_slug}.md` schreiben und diesen Pfad verwenden
 - **Überspringen**: der Eintrag bleibt offen

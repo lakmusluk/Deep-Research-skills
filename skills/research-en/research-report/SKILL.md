@@ -35,13 +35,15 @@ Generate `generate_report.py` in `{topic}/` directory, script requirements:
 - Cover all field values from each JSON
 - Skip fields with values containing [uncertain]
 - Skip fields listed in uncertain array
-- Union the access_blocked arrays of every JSON, deduplicate by url, and generate an
-  "Access-blocked sources" section before the per-item detail: grouped by reason, each
-  entry with url, what_was_visible, the items and fields it affected, and the copy read
-  instead when read_instead is set. When the union
-  is empty, state "No blocked sources - every source identified as relevant was read in
-  full". Add one line noting the list is self-reported: an agent that never noticed it
-  read only an abstract does not appear here
+- Union the access_blocked arrays of every JSON and group the entries by work rather than
+  by url: the same DOI, or the same publisher record reached through a mirror host, is one
+  work with several urls, and listing it four times reads as four inaccessible sources.
+  Generate an "Access-blocked sources" section before the per-item detail: grouped by
+  reason, each work with all its urls, what_was_visible, the items and fields it affected,
+  and the copy read instead when read_instead is set. When the union is empty, state "No
+  blocked sources - every source identified as relevant was read in full". Add one line
+  noting the list is self-reported: an agent that never noticed it read only an abstract
+  does not appear here
 - Annotate every field named in an access_blocked entry's fields_affected with a short
   inline note where the value is shown: reason, what was visible, and where the value
   actually came from - read_instead when the agent used another copy of the work,

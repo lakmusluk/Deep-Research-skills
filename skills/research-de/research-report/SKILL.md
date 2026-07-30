@@ -35,14 +35,16 @@ Im Verzeichnis `{topic}/` die Datei `generate_report.py` erzeugen. Anforderungen
 - Alle Feldwerte jedes JSON abdecken
 - Felder überspringen, deren Wert [uncertain] enthält
 - Felder überspringen, die im Array uncertain aufgeführt sind
-- Die access_blocked-Arrays aller JSONs vereinigen, nach url deduplizieren und vor den
-  Item-Details einen Abschnitt "Blockierte Quellen" erzeugen: nach reason gruppiert, je
-  Eintrag mit url, what_was_visible, den betroffenen Items und Feldern sowie der
-  stattdessen gelesenen Kopie, falls read_instead gesetzt ist. Ist die
-  Vereinigung leer, "Keine blockierten Quellen - jede als relevant erkannte Quelle war
-  vollständig lesbar" ausgeben. Eine Zeile ergänzen, dass die Liste auf Selbstauskunft
-  beruht: ein Agent, der nicht bemerkt hat, dass er nur ein Abstract gelesen hat, taucht
-  hier nicht auf
+- Die access_blocked-Arrays aller JSONs vereinigen und die Einträge nach Arbeit
+  gruppieren, nicht nach url: dieselbe DOI oder derselbe Verlagsdatensatz über einen
+  Mirror-Host ist eine Arbeit mit mehreren urls, und viermal gelistet liest sich das wie
+  vier unzugängliche Quellen. Vor den Item-Details einen Abschnitt "Blockierte Quellen"
+  erzeugen: nach reason gruppiert, je Arbeit mit allen urls, what_was_visible, den
+  betroffenen Items und Feldern sowie der stattdessen gelesenen Kopie, falls read_instead
+  gesetzt ist. Ist die Vereinigung leer, "Keine blockierten Quellen - jede als relevant
+  erkannte Quelle war vollständig lesbar" ausgeben. Eine Zeile ergänzen, dass die Liste
+  auf Selbstauskunft beruht: ein Agent, der nicht bemerkt hat, dass er nur ein Abstract
+  gelesen hat, taucht hier nicht auf
 - Jedes Feld, das in fields_affected eines access_blocked-Eintrags genannt ist, an der
   Stelle seines Werts mit einer kurzen Notiz versehen: reason, was sichtbar war und
   woher der Wert tatsächlich stammt - read_instead, wenn der Agent eine andere Kopie der

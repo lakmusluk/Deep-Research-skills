@@ -92,16 +92,19 @@ After all complete, output:
 - Completion count
 - Failed/uncertain marked items
 - Output directory
-- Access-blocked sources: union every result JSON's access_blocked, deduplicate by url,
-  group by reason, and name the items and fields each one affected. Say so explicitly
-  when the union is empty - "no blocked sources" is a result, silence is ambiguous.
+- Access-blocked sources: union every result JSON's access_blocked and group the entries
+  by work rather than by url - the same DOI, or the same publisher record reached through
+  a mirror host, is one work with several urls. Present them grouped by reason, each work
+  with all its urls, the items and fields it affected, and the copy read instead when one
+  was used. Say so explicitly when the union is empty - "no blocked sources" is a result,
+  silence is ambiguous.
 
 Then write the aggregate into `{topic}/fields.yaml`, recomputed from every JSON in
 output_dir rather than appended, so re-running a single item self-heals:
 - uncertain: field name -> number of items the field was uncertain for
-- access_blocked: entries deduplicated by url, each with url, reason, what_was_visible,
-  the items and fields affected, read_instead when a substitute copy was used, and
-  resolved_from when a source was supplied later
+- access_blocked: one entry per work, each with urls (every url seen for it), reason,
+  what_was_visible, the items and fields affected, read_instead when a substitute copy
+  was used, and resolved_from when a source was supplied later
 
 Write it once, after the final batch. Agents read fields.yaml as input, so earlier
 batches must never see later batches' results.
