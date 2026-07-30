@@ -51,10 +51,14 @@ Recherchiere {item_related_info} und schreibe strukturiertes JSON nach {output_p
    {"url": "...",
     "reason": "paywall | 403 | robots | login_required | fetch_failed | pdf_unreadable | rate_limited | geo_blocked | js_required, oder eine kurze Beschreibung, falls nichts davon passt",
     "what_was_visible": "nothing | title_only | abstract_only | partial",
-    "fields_affected": ["field_name", ...]}
+    "fields_affected": ["field_name", ...],
+    "read_instead": "url oder Pfad der Kopie, die du tatsächlich gelesen hast, weglassen wenn es keine gab"}
    Beruht ein Feldwert nur auf Abstract, Zusammenfassung, Zitation oder Sekundär-
    berichterstattung einer Quelle, die du nicht vollständig lesen konntest, dann das Feld
    in fields_affected auflisten - auch wenn du dir beim Wert sicher bist.
+   Hast du diese Felder aus einer anderen Kopie derselben Arbeit festgestellt - Preprint,
+   Mirror, vom Autor bereitgestelltes PDF -, dann diese Kopie in read_instead benennen,
+   damit festgehalten ist, auf welchem Text der Wert wirklich beruht.
    Wenn nichts blockiert war, ein leeres Array ausgeben.
 5. Alle Feldwerte müssen auf Deutsch ausgegeben werden (die Recherche selbst darf auf Englisch erfolgen, die endgültigen JSON-Werte sind aber deutsch)
 
@@ -73,8 +77,9 @@ Die Variablen in {xxx} durch die ermittelten Werte ersetzen und den restlichen T
 ### Step 4: Warten und überwachen
 - Auf den Abschluss des aktuellen Batches warten
 - Das Array access_blocked jeder vom Batch geschriebenen JSON-Datei lesen. Vorhandene
-  Einträge nach reason gruppiert auflisten, jeweils mit url, what_was_visible und
-  fields_affected, bevor die Freigabe für den nächsten Batch erfragt wird. In einer Zeile
+  Einträge nach reason gruppiert auflisten, jeweils mit url, what_was_visible,
+  fields_affected und read_instead falls gesetzt, bevor die Freigabe für den nächsten
+  Batch erfragt wird. In einer Zeile
   festhalten, wenn der Batch nichts blockiert hat. Nicht darauf warten, dass der Nutzer
   etwas bereitstellt - das ist ein Bericht, kein Gate.
 - Niemals nach Zugangsdaten, einem Login oder einem Instituts-Account fragen und niemals
@@ -98,8 +103,9 @@ output_dir berechnet und nicht angehängt, damit der erneute Lauf eines einzelne
 sich selbst korrigiert:
 - uncertain: Feldname -> Anzahl der Items, für die das Feld unsicher war
 - access_blocked: nach url deduplizierte Einträge, jeweils mit url, reason,
-  what_was_visible, den betroffenen Items und Feldern sowie resolved_from, falls die
-  Quelle später bereitgestellt wurde
+  what_was_visible, den betroffenen Items und Feldern, read_instead falls eine
+  Ersatzkopie genutzt wurde, sowie resolved_from, falls die Quelle später bereitgestellt
+  wurde
 
 Einmal schreiben, nach dem letzten Batch. Agents lesen fields.yaml als Eingabe, deshalb
 dürfen frühere Batches niemals die Ergebnisse späterer Batches sehen.

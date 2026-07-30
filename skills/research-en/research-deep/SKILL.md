@@ -51,10 +51,14 @@ Read {fields_path} to get all field definitions
    {"url": "...",
     "reason": "paywall | 403 | robots | login_required | fetch_failed | pdf_unreadable | rate_limited | geo_blocked | js_required, or a short phrase if none fit",
     "what_was_visible": "nothing | title_only | abstract_only | partial",
-    "fields_affected": ["field_name", ...]}
+    "fields_affected": ["field_name", ...],
+    "read_instead": "url or path of the copy you actually read, omit when there was none"}
    If a field value rests only on an abstract, summary, citation, or secondary coverage
    of a source you could not read in full, list that field in fields_affected even if
    you are confident in the value.
+   If you established those fields from another copy of the same work - a preprint, a
+   mirror, an author-hosted PDF - name that copy in read_instead, so the record shows
+   which text the value actually rests on.
    Output an empty array when nothing was blocked.
 5. All field values must be in English
 
@@ -73,7 +77,8 @@ Substitute the {xxx} variables with their retrieved values and reproduce the res
 ### Step 4: Wait and Monitor
 - Wait for current batch to complete
 - Read the access_blocked array of every JSON the batch wrote. List any entries grouped
-  by reason, each with url, what_was_visible and fields_affected, before asking approval
+  by reason, each with url, what_was_visible, fields_affected and read_instead when set,
+  before asking approval
   for the next batch. State in one line when the batch blocked nothing. Do not wait for
   the user to supply anything - this is a report, not a gate.
 - Never ask for credentials, a login or an institutional account, and never offer to
@@ -95,7 +100,8 @@ Then write the aggregate into `{topic}/fields.yaml`, recomputed from every JSON 
 output_dir rather than appended, so re-running a single item self-heals:
 - uncertain: field name -> number of items the field was uncertain for
 - access_blocked: entries deduplicated by url, each with url, reason, what_was_visible,
-  the items and fields affected, and resolved_from when a source was supplied later
+  the items and fields affected, read_instead when a substitute copy was used, and
+  resolved_from when a source was supplied later
 
 Write it once, after the final batch. Agents read fields.yaml as input, so earlier
 batches must never see later batches' results.

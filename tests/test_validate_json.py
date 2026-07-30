@@ -64,6 +64,7 @@ FLAT_JSON = {
             "reason": "paywall",
             "what_was_visible": "abstract_only",
             "fields_affected": ["check_userns"],
+            "read_instead": "https://example.org/~author/preprint.pdf",
         }
     ],
 }

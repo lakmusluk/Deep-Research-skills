@@ -16,10 +16,12 @@ allowed-tools: Bash, Read, Write, Glob, Task, AskUserQuestion
 - Im aktuellen Arbeitsverzeichnis `*/outline.yaml` finden, topic und execution.output_dir lesen
 - Jede Ergebnis-JSON in output_dir lesen und die access_blocked-Arrays vereinigen, dabei nach url deduplizieren
 - Einträge überspringen, die schon resolved_from enthalten - die wurden in einem früheren Lauf repariert
+- Einträge mit read_instead behalten und beim Auflisten die genutzte Kopie benennen: der
+  Wert existiert, er beruht nur nicht auf dem kanonischen Text
 - Bleibt nichts übrig: "keine offenen blockierten Quellen" melden und beenden
 
 ### Step 2: Pro Eintrag fragen
-Die Einträge nach reason gruppiert auflisten, jeweils mit url, what_was_visible sowie den betroffenen Items und Feldern. Dann pro Eintrag mit AskUserQuestion fragen, wie der Nutzer die Quelle bereitstellen kann:
+Die Einträge nach reason gruppiert auflisten, jeweils mit url, what_was_visible, read_instead falls gesetzt, sowie den betroffenen Items und Feldern. Dann pro Eintrag mit AskUserQuestion fragen, wie der Nutzer die Quelle bereitstellen kann:
 - **Dateipfad**: einen plausiblen Treffer aus `{project_dir}/sources/` als Antwortvorschlag vorbelegen
 - **Eingefügter Text**: den Text nach `{project_dir}/sources/{url_slug}.md` schreiben und diesen Pfad verwenden
 - **Überspringen**: der Eintrag bleibt offen
@@ -50,8 +52,9 @@ Lies {source_path} und stelle in {item_json} genau diese Felder neu fest: {field
 1. {item_json} neu schreiben, mit den genannten Feldern neu festgestellt aus {source_path}
 2. Jedes andere Feld und jeder andere access_blocked-Eintrag muss unverändert bleiben
 3. Den access_blocked-Eintrag für {url} behalten. Ihn mit "resolved_from": "{source_path}"
-   neu schreiben und url, reason und what_was_visible beibehalten - der Bericht muss zeigen,
-   dass der Wert aus einer bereitgestellten Kopie stammt und nicht von der kanonischen url
+   neu schreiben und url, reason, what_was_visible sowie read_instead falls vorhanden
+   beibehalten - der Bericht muss zeigen, dass der Wert aus einer bereitgestellten Kopie
+   stammt und nicht von der kanonischen url
 4. Aus dem Array uncertain jedes Feld entfernen, das du aus {source_path} feststellen konntest
 5. Klärt {source_path} ein genanntes Feld nicht, das Feld unverändert lassen und das in der
    Abschlussmeldung sagen

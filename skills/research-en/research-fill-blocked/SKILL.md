@@ -16,10 +16,12 @@ allowed-tools: Bash, Read, Write, Glob, Task, AskUserQuestion
 - Find `*/outline.yaml` in current working directory, read topic and execution.output_dir
 - Read every result JSON in output_dir and union their access_blocked arrays, deduplicating by url
 - Skip entries that already carry resolved_from - those were repaired in an earlier run
+- Keep entries that carry read_instead, and name that copy when listing them: the value
+  exists, it just does not rest on the canonical text
 - If nothing is left, report "no unresolved blocked sources" and stop
 
 ### Step 2: Ask Per Entry
-List the entries grouped by reason, each with url, what_was_visible, and the items and fields it affected. Then use AskUserQuestion per entry to ask how the user can supply it:
+List the entries grouped by reason, each with url, what_was_visible, read_instead when set, and the items and fields it affected. Then use AskUserQuestion per entry to ask how the user can supply it:
 - **File path**: pre-fill any plausible match found in `{project_dir}/sources/` as the suggested answer
 - **Pasted text**: write it to `{project_dir}/sources/{url_slug}.md` and use that path
 - **Skip**: leave the entry unresolved
@@ -50,8 +52,8 @@ Read {fields_path} for the definition of each field listed above
 1. Rewrite {item_json} with the listed fields re-established from {source_path}
 2. Every other field, and every other access_blocked entry, must survive unchanged
 3. Keep the access_blocked entry for {url}. Rewrite it with "resolved_from": "{source_path}",
-   keeping its url, reason and what_was_visible - the report needs to show the value came
-   from a supplied copy rather than the canonical url
+   keeping its url, reason, what_was_visible and read_instead if present - the report
+   needs to show the value came from a supplied copy rather than the canonical url
 4. Remove from the uncertain array every field you established from {source_path}
 5. If {source_path} does not settle a listed field, leave that field as it is and say so
    in your final message

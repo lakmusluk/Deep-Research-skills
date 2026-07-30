@@ -37,14 +37,16 @@ Generate `generate_report.py` in `{topic}/` directory, script requirements:
 - Skip fields listed in uncertain array
 - Union the access_blocked arrays of every JSON, deduplicate by url, and generate an
   "Access-blocked sources" section before the per-item detail: grouped by reason, each
-  entry with url, what_was_visible, and the items and fields it affected. When the union
+  entry with url, what_was_visible, the items and fields it affected, and the copy read
+  instead when read_instead is set. When the union
   is empty, state "No blocked sources - every source identified as relevant was read in
   full". Add one line noting the list is self-reported: an agent that never noticed it
   read only an abstract does not appear here
 - Annotate every field named in an access_blocked entry's fields_affected with a short
-  inline note where the value is shown: reason, what was visible, and the url - or the
-  resolved_from path when the source was supplied later. The section and these notes are
-  never skipped by the uncertain rules below
+  inline note where the value is shown: reason, what was visible, and where the value
+  actually came from - read_instead when the agent used another copy of the work,
+  resolved_from when the user supplied one, otherwise the blocked url itself. The section
+  and these notes are never skipped by the uncertain rules below
 - Generate markdown report format: Table of contents (with anchor links + user-selected summary fields) + Detailed content (by field category)
 - Save to `{topic}/report.md`
 
