@@ -76,6 +76,12 @@ Die Variablen in {xxx} durch die ermittelten Werte ersetzen und den restlichen T
 
 ### Step 4: Warten und überwachen
 - Auf den Abschluss des aktuellen Batches warten
+- Den Batch selbst nachvalidieren, statt den Abschlussmeldungen der Agents zu glauben:
+  `python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {output_dir}/*.json`
+  Der Aufruf endet mit einem Fehlercode, wenn einer Datei ein Pflichtfeld fehlt, das
+  Array uncertain oder access_blocked fehlt, oder die Datei gar nicht geschrieben wurde.
+  Melden, was fehlgeschlagen ist, und es vor dem nächsten Batch beheben lassen - dass ein
+  Agent Erfolg meldet, ist kein Beleg dafür, dass die Datei auf der Platte vollständig ist.
 - Das Array access_blocked jeder vom Batch geschriebenen JSON-Datei lesen. Vorhandene
   Einträge nach reason gruppiert auflisten, jeweils mit url, what_was_visible,
   fields_affected und read_instead falls gesetzt, bevor die Freigabe für den nächsten

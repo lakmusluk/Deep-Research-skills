@@ -76,6 +76,12 @@ Substitute the {xxx} variables with their retrieved values and reproduce the res
 
 ### Step 4: Wait and Monitor
 - Wait for current batch to complete
+- Re-validate the batch yourself instead of trusting the agents' completion claims:
+  `python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {output_dir}/*.json`
+  It exits non-zero when a file misses a required field, misses the uncertain or
+  access_blocked array, or was never written at all. Report what failed and get it
+  fixed before launching the next batch - an agent reporting success is not evidence
+  the file on disk is complete.
 - Read the access_blocked array of every JSON the batch wrote. List any entries grouped
   by reason, each with url, what_was_visible, fields_affected and read_instead when set,
   before asking approval
