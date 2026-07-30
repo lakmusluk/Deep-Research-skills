@@ -124,8 +124,9 @@ def main():
     results = []
     for json_path in (Path(p) for p in args.json):
         if not json_path.exists():
-            print(f"[WARN] File not found: {json_path}")
-            continue
+            # Skipping it would leave results empty and exit 0 - a typo would read as a pass.
+            print(f"[ERROR] File not found: {json_path}")
+            sys.exit(1)
         result = validate_json(json_path, all_fields, required_fields)
         results.append(result)
         print_result(result)
@@ -134,7 +135,7 @@ def main():
     print("Summary")
     print(line)
     passed = sum(1 for r in results if r["valid"])
-    avg_coverage = sum(r["coverage_rate"] for r in results) / len(results) if results else 0
+    avg_coverage = sum(r["coverage_rate"] for r in results) / len(results)
     print(f"Validation passed: {passed}/{len(results)}")
     print(f"Average coverage: {avg_coverage:.1f}%")
     if passed < len(results):

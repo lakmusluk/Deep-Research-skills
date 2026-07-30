@@ -7,6 +7,7 @@
 
 import importlib.util
 import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -141,9 +142,21 @@ def check(module, tmp):
         raise AssertionError("expected SystemExit on a fields.yaml with no field definitions")
 
 
+def check_cli(tmp):
+    """A JSON path that does not exist must fail the run, not pass it silently."""
+    (tmp / "fields.yaml").write_text(FIELDS_CATEGORIES, encoding="utf-8")
+    done = subprocess.run(
+        [sys.executable, str(VALIDATOR), "-f", str(tmp / "fields.yaml"), "-j", str(tmp / "nope.json")],
+        capture_output=True, text=True,
+    )
+    assert done.returncode == 1, f"expected exit 1, got {done.returncode}\n{done.stdout}"
+    assert "File not found" in done.stdout, done.stdout
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         check(load_module(VALIDATOR), Path(tmp))
+        check_cli(Path(tmp))
     print("validate_json test passed")
 
 
