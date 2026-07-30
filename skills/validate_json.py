@@ -21,6 +21,20 @@ def _iter_fields(fields):
             yield field["name"], bool(field.get("required", False))
 
 
+def _group_fields(fields_path, label, group):
+    """Fields of one group, or a hard error.
+
+    A group that parses to nothing is the vacuous-pass bug in miniature: the fields
+    exist in the file, the validator never checks them, and coverage reads 100%.
+    """
+    found = list(_iter_fields(group))
+    if not found:
+        print(f"[ERROR] No fields parsed from '{label}' in {fields_path}")
+        print("        Each entry needs its own 'name' key, one level under the group")
+        sys.exit(1)
+    return found
+
+
 def load_fields_yaml(fields_path):
     with fields_path.open(encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
@@ -29,13 +43,15 @@ def load_fields_yaml(fields_path):
     if isinstance(categories, list):
         # Shape A: field_categories: [{category: ..., fields: [...]}]
         for category in categories:
-            if isinstance(category, dict):
-                items += _iter_fields(category.get("fields", []))
+            label = category.get("category", "?") if isinstance(category, dict) else str(category)
+            fields = category.get("fields") if isinstance(category, dict) else None
+            items += _group_fields(fields_path, label, fields)
     else:
-        # Shape B: top-level group keys, each holding its own field list
+        # Shape B: top-level group keys, each holding its own field list. A scalar value
+        # is config (version, a path), never a group, so it is not a parse failure.
         for name, group in data.items():
-            if name not in _RESERVED_TOP_KEYS:
-                items += _iter_fields(group)
+            if name not in _RESERVED_TOP_KEYS and isinstance(group, (list, dict)):
+                items += _group_fields(fields_path, name, group)
     if not items:
         print(f"[ERROR] No field definitions found in {fields_path} - check its structure")
         sys.exit(1)

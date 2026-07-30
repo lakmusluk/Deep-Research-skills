@@ -133,6 +133,24 @@ def check(module, tmp):
     r = result(FIELDS_TOP_LEVEL, {**NESTED_JSON, "access_blocked": None})
     assert r["missing_arrays"] == ["access_blocked"], r
 
+    # A group that parses to nothing must fail loudly too, even next to a group that
+    # parsed fine - otherwise its fields go unchecked and coverage reads 100%.
+    for broken in (
+        "id_mapping:\n  - name: item_id\nyocto_correctness:\n  - check_userns\n",  # string entries
+        "id_mapping:\n  - name: item_id\nyocto_correctness:\n  nested:\n    - name: x\n",  # too deep
+        "field_categories:\n  - category: id_mapping\n    fields: []\n",  # empty shape A group
+    ):
+        try:
+            module.load_fields_yaml(write("broken.yaml", broken))
+        except SystemExit as exc:
+            assert exc.code == 1, exc.code
+        else:
+            raise AssertionError(f"expected SystemExit on a group that parses to nothing:\n{broken}")
+
+    # A scalar top-level key is config, not a broken group.
+    r = result("version: 2\n" + FIELDS_TOP_LEVEL, NESTED_JSON)
+    assert r["total_defined"] == 4, r
+
     # No field definitions at all must fail loudly instead of passing vacuously.
     try:
         module.load_fields_yaml(write("empty.yaml", "topic: x\nexecution:\n  batch_size: 3\n"))
