@@ -69,7 +69,42 @@ case "$PLATFORM" in
     render_agent "$ROOT/agents/platforms/codex.toml" '~/.codex/agents/web-search-modules/' \
       > ~/.codex/agents/web-researcher.toml
     install_modules ~/.codex/agents/web-search-modules
-    bash "$ROOT/scripts/install-codex.sh"
+    # Codex finds the agent through config.toml, so register it there. Rewriting the
+    # two blocks in place keeps a re-run idempotent.
+    config=~/.codex/config.toml
+    python3 - "$config" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+config_path = Path(sys.argv[1])
+text = config_path.read_text(encoding="utf-8") if config_path.exists() else ""
+
+blocks = {
+    "features": """[features]
+multi_agent = true
+default_mode_request_user_input = true
+""",
+    "agents.web_researcher": """[agents.web_researcher]
+description = "Use this agent when you need to research information on the internet, particularly for debugging issues, finding solutions to technical problems, or gathering comprehensive information from multiple sources. This agent excels at finding relevant discussions. Use when you need creative search strategies, thorough investigation, or compilation of findings from multiple sources."
+config_file = "agents/web-researcher.toml"
+""",
+}
+
+for section, block in blocks.items():
+    pattern = rf"(?ms)^\[{re.escape(section)}\]\n.*?(?=^\[|\Z)"
+    if re.search(pattern, text):
+        text = re.sub(pattern, block, text)
+    else:
+        text = text.rstrip() + ("\n\n" if text.strip() else "") + block
+
+# Codex only honours this switch outside every section, so it goes back on line 1.
+text = re.sub(r"(?m)^suppress_unstable_features_warning\s*=.*\n?", "", text).strip()
+text = 'suppress_unstable_features_warning = true\n\n' + text
+
+config_path.write_text(text.rstrip() + "\n", encoding="utf-8")
+PY
+    echo "Updated Codex config at $config"
     ;;
   *)
     echo "usage: $0 <claude|opencode|codex> [en|de]" >&2

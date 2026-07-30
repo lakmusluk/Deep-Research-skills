@@ -59,7 +59,7 @@ bash scripts/install.sh codex en    # or: de
 pip install pyyaml
 ```
 
-This also patches `~/.codex/config.toml` for you (same as running `scripts/install-codex.sh`). To edit it by hand instead:
+This also patches `~/.codex/config.toml` for you. To edit it by hand instead:
 
 ```toml
 suppress_unstable_features_warning = true

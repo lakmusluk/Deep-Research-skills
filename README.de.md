@@ -59,7 +59,7 @@ bash scripts/install.sh codex de    # oder: en
 pip install pyyaml
 ```
 
-Dabei wird auch `~/.codex/config.toml` angepasst (identisch zu `scripts/install-codex.sh`). Wer die Datei selbst bearbeiten will:
+Dabei wird auch `~/.codex/config.toml` angepasst. Wer die Datei selbst bearbeiten will:
 
 ```toml
 suppress_unstable_features_warning = true
