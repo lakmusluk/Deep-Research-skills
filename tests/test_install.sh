@@ -21,6 +21,8 @@ refute_grep() {  # file, pattern
 HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" claude en
 HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" opencode en
 HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" codex de
+# Twice, so the config patch has to be idempotent.
+HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" codex de
 
 AGENTS=(
   "$TMP_HOME/.claude/agents/web-search-agent.md"
@@ -60,6 +62,18 @@ refute_grep "$CODEX_SKILL" "AskUserQuestion"
 assert_grep "$CODEX_SKILL" "request_user_input"
 assert_grep "$TMP_HOME/.codex/skills/research-deep/SKILL.md" "~/.codex/skills/research/validate_json.py"
 assert_grep "$CODEX_SKILL" "Vorrecherche"   # the de set was requested
-assert_grep "$TMP_HOME/.codex/config.toml" "multi_agent = true"
+
+# A Windows python writes CRLF, which breaks the line-anchored checks below.
+CONFIG="$TMP_HOME/config.normalized.toml"
+tr -d '\r' < "$TMP_HOME/.codex/config.toml" > "$CONFIG"
+assert_grep "$CONFIG" "multi_agent = true"
+assert_grep "$CONFIG" "default_mode_request_user_input = true"
+assert_grep "$CONFIG" 'config_file = "agents/web-researcher.toml"'
+for once in '^\[features\]$' '^\[agents\.web_researcher\]$' '^suppress_unstable_features_warning'; do
+  [[ "$(grep -c "$once" "$CONFIG")" == 1 ]] || { echo "expected exactly one '$once' in $CONFIG" >&2; exit 1; }
+done
+# Codex only honours the switch outside every section, so it has to stay on line 1.
+[[ "$(head -n 1 "$CONFIG")" == "suppress_unstable_features_warning = true" ]] \
+  || { echo "expected the unstable-features switch on line 1 of $CONFIG" >&2; exit 1; }
 
 echo "install test passed"
