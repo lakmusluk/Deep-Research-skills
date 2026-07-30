@@ -86,8 +86,7 @@ The Codex skills and all three agent flavors are rendered from a single source a
 | Command (2.1.0+) | Description |
 |------------------|-------------|
 | `/research` | Generate research outline with items and fields |
-| `/research-add-items` | Add more research items to existing outline |
-| `/research-add-fields` | Add more field definitions to existing outline |
+| `/research-add` | Add more research items or field definitions to existing outline |
 | `/research-deep` | Deep research each item with parallel agents |
 | `/research-report` | Generate markdown report from JSON results |
 | `/research-fill-blocked` | Re-establish fields whose sources were unreadable, from text or files you supply |
@@ -106,8 +105,7 @@ The Codex skills and all three agent flavors are rendered from a single source a
 
 ### (Optional) Not satisfied? Add more
 ```
-/research-add-items
-/research-add-fields
+/research-add
 ```
 💡 **What will happen**: Add more research items or field definitions
 

@@ -86,8 +86,7 @@ Die Codex-Skills und alle drei Agent-Varianten werden beim Installieren aus eine
 | Befehl (2.1.0+) | Beschreibung |
 |-----------------|--------------|
 | `/research` | Recherche-Outline mit Items und Feldern erzeugen |
-| `/research-add-items` | Weitere Rechercheobjekte zum bestehenden Outline hinzufügen |
-| `/research-add-fields` | Weitere Felddefinitionen zum bestehenden Outline hinzufügen |
+| `/research-add` | Weitere Rechercheobjekte oder Felddefinitionen zum bestehenden Outline hinzufügen |
 | `/research-deep` | Jedes Item mit parallelen Agents tiefenrecherchieren |
 | `/research-report` | Markdown-Bericht aus den JSON-Ergebnissen erzeugen |
 | `/research-fill-blocked` | Felder neu feststellen, deren Quellen nicht lesbar waren - aus Text oder Dateien, die du bereitstellst |
@@ -111,8 +110,7 @@ Use the research skill to build an outline for AI Agent Demo 2025
 
 ### (Optional) Nicht zufrieden? Mehr hinzufügen
 ```
-/research-add-items
-/research-add-fields
+/research-add
 ```
 💡 **Was passiert**: weitere Rechercheobjekte oder Felddefinitionen ergänzen
 

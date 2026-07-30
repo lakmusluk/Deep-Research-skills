@@ -102,6 +102,5 @@ Mit AskUserQuestion fragen, ob der Nutzer eine bereits definierte Felddatei hat.
 ```
 
 ## Folgebefehle
-- `/research-add-items` - Items ergänzen
-- `/research-add-fields` - Felder ergänzen
+- `/research-add` - Items oder Felder ergänzen
 - `/research-deep` - Tiefenrecherche starten

@@ -102,6 +102,5 @@ Merge {step1_output}, {step2_output} and user's existing fields, generate two fi
 ```
 
 ## Follow-up Commands
-- `/research-add-items` - Supplement items
-- `/research-add-fields` - Supplement fields
+- `/research-add` - Supplement items or fields
 - `/research-deep` - Start deep research
