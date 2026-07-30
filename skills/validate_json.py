@@ -78,8 +78,6 @@ def validate_json(json_path, all_fields, required_fields):
         "file": json_path.name,
         "total_defined": len(all_fields),
         "covered": len(covered),
-        "missing": len(missing),
-        "extra": len(extra),
         "coverage_rate": len(covered) / len(all_fields) * 100,
         "missing_required": sorted(missing_required),
         "missing_optional": sorted(missing - required_fields),
@@ -106,11 +104,8 @@ def print_result(result):
         print(f"\n[WARN] Missing optional fields ({len(result['missing_optional'])}):")
         print(f"  {', '.join(result['missing_optional'])}")
     if result["extra_fields"]:
-        extra = result["extra_fields"]
-        print(f"\n[INFO] Extra fields ({len(extra)}):")
-        print(f"  {', '.join(extra[:10])}")
-        if len(extra) > 10:
-            print(f"  ... and {len(extra) - 10} more")
+        print(f"\n[INFO] Extra fields ({len(result['extra_fields'])}):")
+        print(f"  {', '.join(result['extra_fields'])}")
 
 
 def main():
