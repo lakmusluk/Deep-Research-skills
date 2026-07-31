@@ -16,8 +16,12 @@ allowed-tools: Bash, Read, Write, Glob, WebSearch, Task
 Find `*/outline.yaml` file in current working directory, read items list, execution config (including items_per_agent).
 
 ### Step 2: Resume Check
-- Check completed JSON files in output_dir
-- Skip completed items
+- If output_dir holds no JSON yet, go straight to Step 3
+- Otherwise validate what is already there:
+  `python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {output_dir}/*.json`
+- Skip the items whose file passed. Re-queue every item whose file failed or is absent -
+  a file that exists is not a file that is complete, and an agent that died mid-write
+  leaves one behind that skipping on existence alone would leave broken forever
 
 ### Step 3: Batch Execution
 - Batch by batch_size (need user approval before next batch)

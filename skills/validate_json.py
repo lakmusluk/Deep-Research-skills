@@ -15,10 +15,16 @@ _RESERVED_TOP_KEYS = {"topic", "items", "execution", "uncertain", "access_blocke
 
 
 def _iter_fields(fields):
-    """Yield (field_name, required) from one category's field list."""
+    """Yield (field_name, required) from one category's field list.
+
+    Required by default: a defined field is one the result is supposed to cover, and a
+    field the agent cannot establish has [uncertain] as its sanctioned answer. Optional
+    by default made the whole gate vacuous instead - nothing generates 'required: true',
+    so a file with 3 of 40 fields passed. Mark the genuinely optional ones required: false.
+    """
     for field in fields or []:
         if isinstance(field, dict) and "name" in field:
-            yield field["name"], bool(field.get("required", False))
+            yield field["name"], bool(field.get("required", True))
 
 
 def _group_fields(fields_path, label, group):

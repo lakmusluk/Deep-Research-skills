@@ -104,12 +104,21 @@ def check(module, tmp):
     assert r["coverage_rate"] == 100.0, r
     assert r["extra_fields"] == [], r
 
-    # Real, non-100% number on a deliberately incomplete file, and a hard fail on a
-    # missing required field.
+    # Real, non-100% number on a deliberately incomplete file. Every defined field is
+    # required unless it says otherwise, so all three absent ones fail the gate.
     r = result(FIELDS_CATEGORIES, INCOMPLETE_JSON)
     assert r["covered"] == 1 and r["total_defined"] == 4, r
-    assert r["missing_required"] == ["check_userns", "item_id"], r
+    assert r["missing_required"] == ["check_userns", "item_id", "sanity_bbclass"], r
+    assert r["missing_optional"] == [], r
     assert not r["valid"], r
+
+    # required: false is the opt-out, and it is the only thing that lands in optional.
+    r = result(
+        "id_mapping:\n  - name: item_id\n  - name: canonical_name\n    required: false\n",
+        {"uncertain": [], "access_blocked": []},
+    )
+    assert r["missing_required"] == ["item_id"], r
+    assert r["missing_optional"] == ["canonical_name"], r
 
     # Flat results still validate, internal keys stay out of the field set.
     r = result(FIELDS_CATEGORIES, FLAT_JSON)

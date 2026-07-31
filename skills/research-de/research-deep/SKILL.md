@@ -16,8 +16,13 @@ allowed-tools: Bash, Read, Write, Glob, WebSearch, Task
 Im aktuellen Arbeitsverzeichnis nach `*/outline.yaml` suchen, Items-Liste und execution-Konfiguration (inkl. items_per_agent) lesen.
 
 ### Step 2: Wiederaufnahme prüfen
-- Bereits fertige JSON-Dateien in output_dir prüfen
-- Abgeschlossene Items überspringen
+- Liegt in output_dir noch kein JSON, direkt zu Step 3
+- Sonst validieren, was schon dort liegt:
+  `python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {output_dir}/*.json`
+- Items überspringen, deren Datei bestanden hat. Jedes Item neu einreihen, dessen Datei
+  fehlgeschlagen ist oder fehlt - eine vorhandene Datei ist keine vollständige Datei, und
+  ein Agent, der beim Schreiben abgebrochen ist, hinterlässt genau so eine; wer nur auf
+  Existenz prüft, lässt sie für immer defekt liegen
 
 ### Step 3: Batch-Ausführung
 - Nach batch_size in Batches aufteilen (vor dem nächsten Batch ist die Zustimmung des Nutzers erforderlich)
