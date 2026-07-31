@@ -112,18 +112,6 @@ Nach Abschluss aller Batches ausgeben:
   Vereinigung leer ist - "keine blockierten Quellen" ist ein Ergebnis, Schweigen ist
   mehrdeutig.
 
-Danach das Aggregat in `{topic}/fields.yaml` schreiben, jeweils neu aus allen JSONs in
-output_dir berechnet und nicht angehängt, damit der erneute Lauf eines einzelnen Items
-sich selbst korrigiert:
-- uncertain: Feldname -> Anzahl der Items, für die das Feld unsicher war
-- access_blocked: ein Eintrag pro Arbeit, jeweils mit urls (allen für sie gesehenen urls),
-  reason, what_was_visible, den betroffenen Items und Feldern, read_instead falls eine
-  Ersatzkopie genutzt wurde, sowie resolved_from, falls die Quelle später bereitgestellt
-  wurde
-
-Einmal schreiben, nach dem letzten Batch. Agents lesen fields.yaml als Eingabe, deshalb
-dürfen frühere Batches niemals die Ergebnisse späterer Batches sehen.
-
 ## Agent-Konfiguration
 - Ausführung im Hintergrund: Ja
 - Task Output: Deaktiviert (der Agent hat bei Abschluss eine definierte Ausgabedatei)

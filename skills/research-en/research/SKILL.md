@@ -98,8 +98,6 @@ id_mapping:
 
 - Every defined field is required unless it carries `required: false`
 - detail_level hierarchy: brief -> moderate -> detailed
-- uncertain: {} (aggregated from the result JSONs after the final batch of /research-deep: field name -> number of items it was uncertain for)
-- access_blocked: [] (aggregated from the result JSONs after the final batch of /research-deep: sources identified as relevant but unreadable)
 
 ### Step 5: Output and Confirm
 - Create directory: `./{topic_slug}/`

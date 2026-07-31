@@ -98,8 +98,6 @@ id_mapping:
 
 - Jedes definierte Feld ist Pflicht, sofern es nicht `required: false` trägt
 - Stufen von detail_level: minimal -> knapp -> detailliert
-- uncertain: {} (wird nach dem letzten Batch von /research-deep aus den Ergebnis-JSONs aggregiert: Feldname -> Anzahl der Items, für die das Feld unsicher war)
-- access_blocked: [] (wird nach dem letzten Batch von /research-deep aus den Ergebnis-JSONs aggregiert: als relevant erkannte, aber nicht lesbare Quellen)
 
 ### Step 5: Ausgeben und bestätigen
 - Verzeichnis erstellen: `./{topic_slug}/`

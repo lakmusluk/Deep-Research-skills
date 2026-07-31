@@ -10,7 +10,8 @@ import yaml
 _SKIP_KEYS = {"_source_file", "uncertain", "access_blocked"}
 # Arrays every result JSON must carry, even when empty.
 _REQUIRED_ARRAYS = ("uncertain", "access_blocked")
-# Top-level fields.yaml keys that are config, not field groups.
+# Top-level fields.yaml keys that are config, not field groups. Nothing writes uncertain or
+# access_blocked into fields.yaml any more, but files that already carry them still parse.
 _RESERVED_TOP_KEYS = {"topic", "items", "execution", "uncertain", "access_blocked", "field_categories"}
 
 

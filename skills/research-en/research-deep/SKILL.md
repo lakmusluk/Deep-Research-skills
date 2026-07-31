@@ -109,16 +109,6 @@ After all complete, output:
   was used. Say so explicitly when the union is empty - "no blocked sources" is a result,
   silence is ambiguous.
 
-Then write the aggregate into `{topic}/fields.yaml`, recomputed from every JSON in
-output_dir rather than appended, so re-running a single item self-heals:
-- uncertain: field name -> number of items the field was uncertain for
-- access_blocked: one entry per work, each with urls (every url seen for it), reason,
-  what_was_visible, the items and fields affected, read_instead when a substitute copy
-  was used, and resolved_from when a source was supplied later
-
-Write it once, after the final batch. Agents read fields.yaml as input, so earlier
-batches must never see later batches' results.
-
 ## Agent Config
 - Background execution: Yes
 - Task Output: Disabled (agent has explicit output file when complete)
