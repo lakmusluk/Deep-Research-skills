@@ -82,9 +82,21 @@ Mit AskUserQuestion fragen, ob der Nutzer eine bereits definierte Felddatei hat.
   - items_per_agent: Items pro Agent (mit AskUserQuestion bestätigen)
   - output_dir: Ausgabeverzeichnis der Ergebnisse (Standard: ./results)
 
-**fields.yaml** (Felddefinitionen):
-- Feldkategorien und Definitionen
-- Pro Feld: name, description, detail_level
+**fields.yaml** (Felddefinitionen) - ein Top-Level-Key pro Feldkategorie, jeder mit seiner
+eigenen Feldliste. Genau diese Form lesen `validate_json.py` und `generate_report.py`:
+
+```yaml
+id_mapping:
+  - name: item_id
+    description: Stabile Kennung des Items
+    detail_level: knapp
+  - name: canonical_name
+    description: Offizieller Produktname
+    detail_level: knapp
+    required: false
+```
+
+- Jedes definierte Feld ist Pflicht, sofern es nicht `required: false` trägt
 - Stufen von detail_level: minimal -> knapp -> detailliert
 - uncertain: {} (wird nach dem letzten Batch von /research-deep aus den Ergebnis-JSONs aggregiert: Feldname -> Anzahl der Items, für die das Feld unsicher war)
 - access_blocked: [] (wird nach dem letzten Batch von /research-deep aus den Ergebnis-JSONs aggregiert: als relevant erkannte, aber nicht lesbare Quellen)

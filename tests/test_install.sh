@@ -50,6 +50,7 @@ done
 
 # Claude skills install verbatim; the OpenCode run shares that directory.
 assert_file "$TMP_HOME/.claude/skills/research/validate_json.py"
+assert_file "$TMP_HOME/.claude/skills/research/generate_report.py"
 assert_grep "$TMP_HOME/.claude/skills/research/SKILL.md" "allowed-tools:"
 assert_grep "$TMP_HOME/.claude/skills/research/SKILL.md" "AskUserQuestion"
 
@@ -57,6 +58,8 @@ assert_grep "$TMP_HOME/.claude/skills/research/SKILL.md" "AskUserQuestion"
 CODEX_SKILL="$TMP_HOME/.codex/skills/research/SKILL.md"
 assert_file "$CODEX_SKILL"
 assert_file "$TMP_HOME/.codex/skills/research/validate_json.py"
+assert_file "$TMP_HOME/.codex/skills/research/generate_report.py"
+assert_grep "$TMP_HOME/.codex/skills/research-report/SKILL.md" "~/.codex/skills/research/generate_report.py"
 refute_grep "$CODEX_SKILL" "allowed-tools:"
 refute_grep "$CODEX_SKILL" "user-invocable:"
 refute_grep "$CODEX_SKILL" "AskUserQuestion"

@@ -41,26 +41,37 @@ def _group_fields(fields_path, label, group):
     return found
 
 
-def load_fields_yaml(fields_path):
+def load_field_groups(fields_path):
+    """Ordered [(group_label, [(field_name, required), ...])] from fields.yaml.
+
+    Report generation needs the groups and their order, validation only needs the names,
+    and both read the file through here - one parser for the format, not two.
+    """
     with fields_path.open(encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
-    items = []  # (field_name, required)
+    groups = []
     categories = data.get("field_categories")
     if isinstance(categories, list):
         # Shape A: field_categories: [{category: ..., fields: [...]}]
         for category in categories:
             label = category.get("category", "?") if isinstance(category, dict) else str(category)
             fields = category.get("fields") if isinstance(category, dict) else None
-            items += _group_fields(fields_path, label, fields)
+            groups.append((label, _group_fields(fields_path, label, fields)))
     else:
         # Shape B: top-level group keys, each holding its own field list. A scalar value
         # is config (version, a path), never a group, so it is not a parse failure.
         for name, group in data.items():
             if name not in _RESERVED_TOP_KEYS and isinstance(group, (list, dict)):
-                items += _group_fields(fields_path, name, group)
-    if not items:
+                groups.append((name, _group_fields(fields_path, name, group)))
+    if not groups:
         print(f"[ERROR] No field definitions found in {fields_path} - check its structure")
         sys.exit(1)
+    return groups
+
+
+def load_fields_yaml(fields_path):
+    """(every defined field name, the required subset)."""
+    items = [field for _, fields in load_field_groups(fields_path) for field in fields]
     return {name for name, _ in items}, {name for name, required in items if required}
 
 

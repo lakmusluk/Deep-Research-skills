@@ -29,16 +29,17 @@ install_modules() {  # $1 = target dir
   cp "$ROOT"/agents/web-search-modules/*.md "$1"
 }
 
-install_validator() {  # $1 = target skills dir
-  # One validator for every language: only agents read its output.
-  cp "$ROOT/skills/validate_json.py" "$1/research/"
+install_scripts() {  # $1 = target skills dir
+  # One copy for every language: only agents read their output. They sit in the same
+  # directory because generate_report.py imports the fields.yaml parser from the validator.
+  cp "$ROOT/skills/validate_json.py" "$ROOT/skills/generate_report.py" "$1/research/"
 }
 
 case "$PLATFORM" in
   claude)
     mkdir -p ~/.claude/skills ~/.claude/agents
     cp -r "$SKILLS_SRC"/* ~/.claude/skills/
-    install_validator ~/.claude/skills
+    install_scripts ~/.claude/skills
     render_agent "$ROOT/agents/platforms/claude.md" '~/.claude/agents/web-search-modules/' \
       > ~/.claude/agents/web-search-agent.md
     install_modules ~/.claude/agents/web-search-modules
@@ -47,7 +48,7 @@ case "$PLATFORM" in
     # OpenCode reads the skills from the Claude skills directory.
     mkdir -p ~/.claude/skills ~/.config/opencode/agents
     cp -r "$SKILLS_SRC"/* ~/.claude/skills/
-    install_validator ~/.claude/skills
+    install_scripts ~/.claude/skills
     render_agent "$ROOT/agents/platforms/opencode.md" '~/.config/opencode/agents/web-search-modules/' \
       > ~/.config/opencode/agents/web-search.md
     install_modules ~/.config/opencode/agents/web-search-modules
@@ -65,7 +66,7 @@ case "$PLATFORM" in
           -e 's#~/\.claude/skills#~/.codex/skills#g' \
           "$skill/SKILL.md" > ~/.codex/skills/"$name"/SKILL.md
     done
-    install_validator ~/.codex/skills
+    install_scripts ~/.codex/skills
     render_agent "$ROOT/agents/platforms/codex.toml" '~/.codex/agents/web-search-modules/' \
       > ~/.codex/agents/web-researcher.toml
     install_modules ~/.codex/agents/web-search-modules

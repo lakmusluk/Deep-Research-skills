@@ -82,9 +82,21 @@ Merge {step1_output}, {step2_output} and user's existing fields, generate two fi
   - items_per_agent: Items per agent (confirm with AskUserQuestion)
   - output_dir: Results output directory (default: ./results)
 
-**fields.yaml** (field definitions):
-- Field categories and definitions
-- Each field's name, description, detail_level
+**fields.yaml** (field definitions) - one top-level key per field category, each holding its
+own field list. This is the shape `validate_json.py` and `generate_report.py` read:
+
+```yaml
+id_mapping:
+  - name: item_id
+    description: Stable identifier for the item
+    detail_level: brief
+  - name: canonical_name
+    description: Official product name
+    detail_level: brief
+    required: false
+```
+
+- Every defined field is required unless it carries `required: false`
 - detail_level hierarchy: brief -> moderate -> detailed
 - uncertain: {} (aggregated from the result JSONs after the final batch of /research-deep: field name -> number of items it was uncertain for)
 - access_blocked: [] (aggregated from the result JSONs after the final batch of /research-deep: sources identified as relevant but unreadable)
