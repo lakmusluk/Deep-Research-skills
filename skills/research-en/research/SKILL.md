@@ -33,8 +33,8 @@ Use AskUserQuestion to ask for time range (e.g., last 6 months, since 2024, unli
 **Hard Constraint**: The following prompt must be strictly reproduced, only replacing variables in {xxx}, do not modify structure or wording.
 
 Launch 1 web-search-agent (background), **Prompt Template**:
-```python
-prompt = f"""## Task
+```text
+## Task
 Research topic: {topic}
 Current date: {YYYY-MM-DD}
 
@@ -63,7 +63,6 @@ Return structured results directly (do not write files):
 ### Sources
 - [Source1](url1)
 - [Source2](url2)
-"""
 ```
 
 Substitute the {xxx} variables with their retrieved values and reproduce the rest verbatim - do not paraphrase.

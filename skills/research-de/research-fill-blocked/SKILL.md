@@ -41,8 +41,8 @@ Pro bereitgestellter Quelle 1 web-search-agent je betroffenem Item starten (im H
 **Harte Vorgabe**: Der folgende Prompt muss exakt wiedergegeben werden, es dürfen nur die Variablen in {xxx} ersetzt werden. Struktur und Wortwahl nicht ändern.
 
 **Prompt-Template**:
-```python
-prompt = f"""## Aufgabe
+```text
+## Aufgabe
 Lies {source_path} und stelle in {item_json} genau diese Felder neu fest: {fields_affected}
 
 ## Felddefinitionen
@@ -64,7 +64,6 @@ Lies {source_path} und stelle in {item_json} genau diese Felder neu fest: {field
 Nach dem Neuschreiben der Datei ausführen:
 python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {item_json}
 Die Aufgabe gilt erst als erledigt, wenn die Validierung erfolgreich ist.
-"""
 ```
 
 Die Variablen in {xxx} durch die ermittelten Werte ersetzen und den restlichen Text wörtlich übernehmen - nicht umformulieren.

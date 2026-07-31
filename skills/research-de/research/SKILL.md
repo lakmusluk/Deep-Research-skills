@@ -33,8 +33,8 @@ Mit AskUserQuestion den Zeitraum erfragen (z. B. letzte 6 Monate, seit 2024, unb
 **Harte Vorgabe**: Der folgende Prompt muss exakt wiedergegeben werden, es dürfen nur die Variablen in {xxx} ersetzt werden. Struktur und Wortwahl nicht ändern.
 
 1 web-search-agent starten (im Hintergrund), **Prompt-Template**:
-```python
-prompt = f"""## Aufgabe
+```text
+## Aufgabe
 Recherchethema: {topic}
 Aktuelles Datum: {YYYY-MM-DD}
 
@@ -63,7 +63,6 @@ Strukturierte Ergebnisse direkt zurückgeben (keine Dateien schreiben):
 ### Quellen
 - [Quelle1](url1)
 - [Quelle2](url2)
-"""
 ```
 
 Die Variablen in {xxx} durch die ermittelten Werte ersetzen und den restlichen Text wörtlich übernehmen - nicht umformulieren.

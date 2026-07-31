@@ -41,8 +41,8 @@ For each supplied source, launch 1 web-search-agent per affected item (backgroun
 **Hard Constraint**: The following prompt must be strictly reproduced, only replacing variables in {xxx}, do not modify structure or wording.
 
 **Prompt Template**:
-```python
-prompt = f"""## Task
+```text
+## Task
 Read {source_path} and re-establish exactly these fields in {item_json}: {fields_affected}
 
 ## Field Definitions
@@ -63,7 +63,6 @@ Read {fields_path} for the definition of each field listed above
 After rewriting the file, run:
 python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {item_json}
 Task is complete only after validation passes.
-"""
 ```
 
 Substitute the {xxx} variables with their retrieved values and reproduce the rest verbatim - do not paraphrase.

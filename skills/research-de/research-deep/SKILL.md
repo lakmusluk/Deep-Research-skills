@@ -1,8 +1,8 @@
 ---
 name: research-deep
 user-invocable: true
-description: Liest das Recherche-Outline und startet für jedes Item einen eigenen Agent zur Tiefenrecherche. Task Output deaktiviert.
-allowed-tools: Bash, Read, Write, Glob, WebSearch, Task
+description: Liest das Recherche-Outline und startet für jedes Item einen eigenen Agent zur Tiefenrecherche.
+allowed-tools: Bash, Read, Write, Glob, Task
 ---
 
 # Research Deep - Tiefenrecherche
@@ -37,11 +37,13 @@ Im aktuellen Arbeitsverzeichnis nach `*/outline.yaml` suchen, Items-Liste und ex
 - `{fields_path}`: Absoluter Pfad zu {topic}/fields.yaml
 - `{output_path}`: Absoluter Pfad zu {output_dir}/{item_name_slug}.json (item_name slugifizieren: Leerzeichen durch _ ersetzen, Sonderzeichen entfernen)
 
-**Harte Vorgabe**: Der folgende Prompt muss exakt wiedergegeben werden, es dürfen nur die Variablen in {xxx} ersetzt werden. Struktur und Wortwahl nicht ändern.
+**Harte Vorgabe**: Den folgenden Prompt wörtlich wiedergeben und nur die oben genannten
+Variablen ersetzen. Klammern, die nicht in dieser Liste stehen - der access_blocked-Eintrag
+in Anforderung 5 - sind literales JSON.
 
 **Prompt-Template**:
-```python
-prompt = f"""## Aufgabe
+```text
+## Aufgabe
 Recherchiere {item_related_info} und schreibe strukturiertes JSON nach {output_path}
 
 ## Felddefinitionen
@@ -49,9 +51,11 @@ Recherchiere {item_related_info} und schreibe strukturiertes JSON nach {output_p
 
 ## Anforderungen an die Ausgabe
 1. JSON gemäß den in fields.yaml definierten Feldern ausgeben
-2. Unsichere Feldwerte mit [uncertain] markieren
-3. Am Ende des JSON ein Array uncertain ergänzen, das alle unsicheren Feldnamen auflistet
-4. Am Ende des JSON ein Array access_blocked ergänzen. Für jede Quelle, die du als
+2. Die Tiefe jedes Feldes an sein detail_level anpassen: minimal = eine Zeile, knapp = ein
+   kurzer Absatz, detailliert = jede belegbare relevante Einzelheit
+3. Unsichere Feldwerte mit [uncertain] markieren
+4. Am Ende des JSON ein Array uncertain ergänzen, das alle unsicheren Feldnamen auflistet
+5. Am Ende des JSON ein Array access_blocked ergänzen. Für jede Quelle, die du als
    relevant erkannt, aber nicht vollständig lesen konntest, einen Eintrag ergänzen:
    {"url": "...",
     "reason": "paywall | 403 | robots | login_required | fetch_failed | pdf_unreadable | rate_limited | geo_blocked | js_required, oder eine kurze Beschreibung, falls nichts davon passt",
@@ -65,7 +69,7 @@ Recherchiere {item_related_info} und schreibe strukturiertes JSON nach {output_p
    Mirror, vom Autor bereitgestelltes PDF -, dann diese Kopie in read_instead benennen,
    damit festgehalten ist, auf welchem Text der Wert wirklich beruht.
    Wenn nichts blockiert war, ein leeres Array ausgeben.
-5. Alle Feldwerte müssen auf Deutsch ausgegeben werden (die Recherche selbst darf auf Englisch erfolgen, die endgültigen JSON-Werte sind aber deutsch)
+6. Alle Feldwerte müssen auf Deutsch ausgegeben werden (die Recherche selbst darf auf Englisch erfolgen, die endgültigen JSON-Werte sind aber deutsch)
 
 ## Ausgabepfad
 {output_path}
@@ -74,30 +78,31 @@ Recherchiere {item_related_info} und schreibe strukturiertes JSON nach {output_p
 Nach der JSON-Ausgabe das Validierungsskript ausführen, um die vollständige Feldabdeckung sicherzustellen:
 python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {output_path}
 Die Aufgabe gilt erst als erledigt, wenn die Validierung erfolgreich ist.
-"""
 ```
 
-Die Variablen in {xxx} durch die ermittelten Werte ersetzen und den restlichen Text wörtlich übernehmen - nicht umformulieren.
+Die Variablen in {xxx} durch die ermittelten Werte ersetzen und den restlichen Text wörtlich übernehmen.
 
 ### Step 4: Warten und überwachen
-- Auf den Abschluss des aktuellen Batches warten
-- Den Batch selbst nachvalidieren, statt den Abschlussmeldungen der Agents zu glauben:
-  `python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {output_dir}/*.json`
-  Der Aufruf endet mit einem Fehlercode, wenn einer Datei ein Pflichtfeld fehlt, das
-  Array uncertain oder access_blocked fehlt, oder die Datei gar nicht geschrieben wurde.
-  Melden, was fehlgeschlagen ist, und es vor dem nächsten Batch beheben lassen - dass ein
-  Agent Erfolg meldet, ist kein Beleg dafür, dass die Datei auf der Platte vollständig ist.
-- Das Array access_blocked jeder vom Batch geschriebenen JSON-Datei lesen. Vorhandene
-  Einträge nach reason gruppiert auflisten, jeweils mit url, what_was_visible,
-  fields_affected und read_instead falls gesetzt, bevor die Freigabe für den nächsten
-  Batch erfragt wird. In einer Zeile
-  festhalten, wenn der Batch nichts blockiert hat. Nicht darauf warten, dass der Nutzer
-  etwas bereitstellt - das ist ein Bericht, kein Gate.
-- Niemals nach Zugangsdaten, einem Login oder einem Instituts-Account fragen und niemals
-  anbieten, sich anzumelden. Brauchbar sind nur eingefügter Text oder ein Dateipfad;
-  `/research-fill-blocked` ist der Befehl, der beides verarbeitet.
-- Nächsten Batch starten
-- Fortschritt anzeigen
+Auf den Abschluss des aktuellen Batches warten, dann alle vier Stufen klären, bevor der
+nächste startet:
+
+1. **Die Dateien dieses Batches selbst validieren.** Dass ein Agent Erfolg meldet, ist kein
+   Beleg dafür, dass die Datei auf der Platte vollständig ist:
+   `python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {output_dir}/*.json`
+   Der Aufruf endet mit einem Fehlercode, wenn einer Datei ein Pflichtfeld fehlt, das Array
+   uncertain oder access_blocked fehlt, oder die Datei gar nicht geschrieben wurde. Melden,
+   was fehlgeschlagen ist, und es beheben lassen - ein offener FAIL blockiert den nächsten
+   Batch.
+2. **Melden, was blockiert war.** Das Array access_blocked jeder vom Batch geschriebenen
+   JSON-Datei lesen und die Einträge nach reason gruppiert auflisten, jeweils mit url,
+   what_was_visible, fields_affected und read_instead falls gesetzt. In einer Zeile
+   festhalten, wenn der Batch nichts blockiert hat. Das ist ein Bericht, kein Gate - nicht
+   darauf warten, dass der Nutzer etwas bereitstellt.
+   Brauchbar sind nur eingefügter Text oder ein Dateipfad, und `/research-fill-blocked` ist
+   der Befehl, der beides verarbeitet. Niemals nach Zugangsdaten, einem Login oder einem
+   Instituts-Account fragen und niemals anbieten, sich anzumelden.
+3. **Freigabe des Nutzers einholen**, mit dem bisherigen Fortschritt.
+4. **Nächsten Batch starten.**
 
 ### Step 5: Abschlussbericht
 Nach Abschluss aller Batches ausgeben:

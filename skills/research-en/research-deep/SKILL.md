@@ -1,8 +1,8 @@
 ---
 name: research-deep
 user-invocable: true
-description: Read research outline, launch independent agent for each item for deep research. Disable task output.
-allowed-tools: Bash, Read, Write, Glob, WebSearch, Task
+description: Read research outline, launch independent agent for each item for deep research.
+allowed-tools: Bash, Read, Write, Glob, Task
 ---
 
 # Research Deep - Deep Research
@@ -36,11 +36,13 @@ Find `*/outline.yaml` file in current working directory, read items list, execut
 - `{fields_path}`: absolute path to {topic}/fields.yaml
 - `{output_path}`: absolute path to {output_dir}/{item_name_slug}.json (slugify item_name: replace spaces with _, remove special chars)
 
-**Hard Constraint**: The following prompt must be strictly reproduced, only replacing variables in {xxx}, do not modify structure or wording.
+**Hard Constraint**: Reproduce the following prompt verbatim, substituting only the variables
+named above. Braces that are not in that list - the access_blocked entry in requirement 4 -
+are literal JSON.
 
 **Prompt Template**:
-```python
-prompt = f"""## Task
+```text
+## Task
 Research {item_related_info}, output structured JSON to {output_path}
 
 ## Field Definitions
@@ -48,9 +50,11 @@ Read {fields_path} to get all field definitions
 
 ## Output Requirements
 1. Output JSON according to fields defined in fields.yaml
-2. Mark uncertain field values with [uncertain]
-3. Add uncertain array at the end of JSON, listing all uncertain field names
-4. Add access_blocked array at the end of JSON. For every source you identified as
+2. Match each field's depth to its detail_level: brief = one line, moderate = a short
+   paragraph, detailed = every relevant specific you can establish
+3. Mark uncertain field values with [uncertain]
+4. Add uncertain array at the end of JSON, listing all uncertain field names
+5. Add access_blocked array at the end of JSON. For every source you identified as
    relevant but could not read in full, add one entry:
    {"url": "...",
     "reason": "paywall | 403 | robots | login_required | fetch_failed | pdf_unreadable | rate_limited | geo_blocked | js_required, or a short phrase if none fit",
@@ -64,7 +68,7 @@ Read {fields_path} to get all field definitions
    mirror, an author-hosted PDF - name that copy in read_instead, so the record shows
    which text the value actually rests on.
    Output an empty array when nothing was blocked.
-5. All field values must be in English
+6. All field values must be in English
 
 ## Output Path
 {output_path}
@@ -73,29 +77,28 @@ Read {fields_path} to get all field definitions
 After completing JSON output, run validation script to ensure complete field coverage:
 python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {output_path}
 Task is complete only after validation passes.
-"""
 ```
 
-Substitute the {xxx} variables with their retrieved values and reproduce the rest verbatim - do not paraphrase.
+Substitute the {xxx} variables with their retrieved values and reproduce the rest verbatim.
 
 ### Step 4: Wait and Monitor
-- Wait for current batch to complete
-- Re-validate the batch yourself instead of trusting the agents' completion claims:
-  `python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {output_dir}/*.json`
-  It exits non-zero when a file misses a required field, misses the uncertain or
-  access_blocked array, or was never written at all. Report what failed and get it
-  fixed before launching the next batch - an agent reporting success is not evidence
-  the file on disk is complete.
-- Read the access_blocked array of every JSON the batch wrote. List any entries grouped
-  by reason, each with url, what_was_visible, fields_affected and read_instead when set,
-  before asking approval
-  for the next batch. State in one line when the batch blocked nothing. Do not wait for
-  the user to supply anything - this is a report, not a gate.
-- Never ask for credentials, a login or an institutional account, and never offer to
-  authenticate. The only usable answers are pasted text or a file path; `/research-fill-blocked`
-  is the command that consumes them.
-- Launch next batch
-- Display progress
+Wait for the current batch to finish, then clear all four rungs before the next one starts:
+
+1. **Validate this batch's files yourself.** An agent reporting success is not evidence the
+   file on disk is complete:
+   `python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {output_dir}/*.json`
+   It exits non-zero when a file misses a required field, misses the uncertain or
+   access_blocked array, or was never written at all. Report what failed and get it fixed -
+   an unfixed FAIL blocks the next batch.
+2. **Report what was blocked.** Read the access_blocked array of every JSON the batch wrote
+   and list the entries grouped by reason, each with url, what_was_visible, fields_affected
+   and read_instead when set. State in one line when the batch blocked nothing. This is a
+   report, not a gate - do not wait for the user to supply anything.
+   The only usable answers are pasted text or a file path, and `/research-fill-blocked` is
+   the command that consumes them. Never ask for credentials, a login or an institutional
+   account, and never offer to authenticate.
+3. **Get the user's approval**, showing progress so far.
+4. **Launch the next batch.**
 
 ### Step 5: Summary Report
 After all complete, output:
