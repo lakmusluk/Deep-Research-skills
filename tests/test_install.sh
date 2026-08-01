@@ -18,11 +18,28 @@ refute_grep() {  # file, pattern
   if grep -qF "$2" "$1"; then echo "did not expect '$2' in $1" >&2; exit 1; fi
 }
 
+assert_dir() {
+  [[ -d "$1" ]] || { echo "expected $1 to exist" >&2; exit 1; }
+}
+
+refute_path() {
+  if [[ -e "$1" ]]; then echo "expected $1 to be gone" >&2; exit 1; fi
+}
+
 HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" claude en
+
+# A skill this installer wrote once and the repo no longer has, plus one the user owns.
+# The next run must delete the first and leave the second alone.
+mkdir -p "$TMP_HOME/.claude/skills/research-gone" "$TMP_HOME/.claude/skills/not-ours"
+echo "research-gone" >> "$TMP_HOME/.claude/skills/.deep-research-manifest"
+
 HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" opencode en
 HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" codex de
 # Twice, so the config patch has to be idempotent.
 HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" codex de
+
+refute_path "$TMP_HOME/.claude/skills/research-gone"
+assert_dir "$TMP_HOME/.claude/skills/not-ours"
 
 AGENTS=(
   "$TMP_HOME/.claude/agents/web-search-agent.md"

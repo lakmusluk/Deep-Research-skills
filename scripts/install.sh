@@ -35,11 +35,32 @@ install_scripts() {  # $1 = target skills dir
   cp "$ROOT/skills/validate_json.py" "$ROOT/skills/generate_report.py" "$1/research/"
 }
 
+MANIFEST_NAME=.deep-research-manifest
+
+prune_previous() {  # $1 = target skills dir
+  # Copying over the top never removes anything, so a skill renamed or dropped upstream
+  # stays installed and triggerable forever. Delete exactly what the last run of this
+  # installer wrote - nothing else in a directory that also holds the user's own skills.
+  local manifest="$1/$MANIFEST_NAME" name
+  [[ -f $manifest ]] || return 0
+  while IFS= read -r name; do
+    # A name with a slash is not something we wrote; refuse it rather than rm -rf it.
+    [[ -n $name && $name != */* && $name != .* ]] || continue
+    rm -rf "${1:?}/$name"
+  done < "$manifest"
+}
+
+write_manifest() {  # $1 = target skills dir
+  basename -a "$SKILLS_SRC"/*/ > "$1/$MANIFEST_NAME"
+}
+
 case "$PLATFORM" in
   claude)
     mkdir -p ~/.claude/skills ~/.claude/agents
+    prune_previous ~/.claude/skills
     cp -r "$SKILLS_SRC"/* ~/.claude/skills/
     install_scripts ~/.claude/skills
+    write_manifest ~/.claude/skills
     render_agent "$ROOT/agents/platforms/claude.md" '~/.claude/agents/web-search-modules/' \
       > ~/.claude/agents/web-search-agent.md
     install_modules ~/.claude/agents/web-search-modules
@@ -47,14 +68,17 @@ case "$PLATFORM" in
   opencode)
     # OpenCode reads the skills from the Claude skills directory.
     mkdir -p ~/.claude/skills ~/.config/opencode/agents
+    prune_previous ~/.claude/skills
     cp -r "$SKILLS_SRC"/* ~/.claude/skills/
     install_scripts ~/.claude/skills
+    write_manifest ~/.claude/skills
     render_agent "$ROOT/agents/platforms/opencode.md" '~/.config/opencode/agents/web-search-modules/' \
       > ~/.config/opencode/agents/web-search.md
     install_modules ~/.config/opencode/agents/web-search-modules
     ;;
   codex)
     mkdir -p ~/.codex/skills ~/.codex/agents
+    prune_previous ~/.codex/skills
     for skill in "$SKILLS_SRC"/*/; do
       name="$(basename "$skill")"
       mkdir -p ~/.codex/skills/"$name"
@@ -67,6 +91,7 @@ case "$PLATFORM" in
           "$skill/SKILL.md" > ~/.codex/skills/"$name"/SKILL.md
     done
     install_scripts ~/.codex/skills
+    write_manifest ~/.codex/skills
     render_agent "$ROOT/agents/platforms/codex.toml" '~/.codex/agents/web-search-modules/' \
       > ~/.codex/agents/web-researcher.toml
     install_modules ~/.codex/agents/web-search-modules
