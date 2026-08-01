@@ -34,6 +34,19 @@ mkdir -p "$TMP_HOME/.claude/skills/research-gone" "$TMP_HOME/.claude/skills/not-
 echo "research-gone" >> "$TMP_HOME/.claude/skills/.deep-research-manifest"
 
 HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" opencode en
+
+# A config the user already tuned: their own [features] flag and their own section.
+# Registering the agent must not cost them either one.
+mkdir -p "$TMP_HOME/.codex"
+cat > "$TMP_HOME/.codex/config.toml" <<'TOML'
+[features]
+multi_agent = false
+my_own_flag = "keep me"
+
+[model_providers.mine]
+name = "mine"
+TOML
+
 HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" codex de
 # Twice, so the config patch has to be idempotent.
 HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" codex de
@@ -90,6 +103,11 @@ tr -d '\r' < "$TMP_HOME/.codex/config.toml" > "$CONFIG"
 assert_grep "$CONFIG" "multi_agent = true"
 assert_grep "$CONFIG" "default_mode_request_user_input = true"
 assert_grep "$CONFIG" 'config_file = "agents/web-researcher.toml"'
+# The user's own key inside [features], and their own section, both survive the patch.
+assert_grep "$CONFIG" 'my_own_flag = "keep me"'
+assert_grep "$CONFIG" "[model_providers.mine]"
+refute_grep "$CONFIG" "multi_agent = false"
+assert_file "$TMP_HOME/.codex/config.toml.bak"
 for once in '^\[features\]$' '^\[agents\.web_researcher\]$' '^suppress_unstable_features_warning'; do
   [[ "$(grep -c "$once" "$CONFIG")" == 1 ]] || { echo "expected exactly one '$once' in $CONFIG" >&2; exit 1; }
 done

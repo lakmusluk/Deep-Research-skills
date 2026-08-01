@@ -95,40 +95,71 @@ case "$PLATFORM" in
     render_agent "$ROOT/agents/platforms/codex.toml" '~/.codex/agents/web-search-modules/' \
       > ~/.codex/agents/web-researcher.toml
     install_modules ~/.codex/agents/web-search-modules
-    # Codex finds the agent through config.toml, so register it there. Rewriting the
-    # two blocks in place keeps a re-run idempotent.
+    # Codex finds the agent through config.toml, so register it there. Setting the keys
+    # in place keeps a re-run idempotent without touching the user's own settings.
     config=~/.codex/config.toml
     python3 - "$config" <<'PY'
 import re
+import shutil
 import sys
 from pathlib import Path
 
 config_path = Path(sys.argv[1])
 text = config_path.read_text(encoding="utf-8") if config_path.exists() else ""
+if text:
+    # This is the user's config, not ours. Leave a copy before rewriting it.
+    shutil.copyfile(config_path, config_path.with_suffix(".toml.bak"))
 
-blocks = {
-    "features": """[features]
-multi_agent = true
-default_mode_request_user_input = true
-""",
-    "agents.web_researcher": """[agents.web_researcher]
-description = "Use this agent when you need to research information on the internet, particularly for debugging issues, finding solutions to technical problems, or gathering comprehensive information from multiple sources. This agent excels at finding relevant discussions. Use when you need creative search strategies, thorough investigation, or compilation of findings from multiple sources."
-config_file = "agents/web-researcher.toml"
-""",
+sections = {
+    "features": {
+        "multi_agent": "true",
+        "default_mode_request_user_input": "true",
+    },
+    "agents.web_researcher": {
+        "description": '"Use this agent when you need to research information on the internet, particularly for debugging issues, finding solutions to technical problems, or gathering comprehensive information from multiple sources. This agent excels at finding relevant discussions. Use when you need creative search strategies, thorough investigation, or compilation of findings from multiple sources."',
+        "config_file": '"agents/web-researcher.toml"',
+    },
 }
 
-for section, block in blocks.items():
-    pattern = rf"(?ms)^\[{re.escape(section)}\]\n.*?(?=^\[|\Z)"
-    if re.search(pattern, text):
-        text = re.sub(pattern, block, text)
+
+def set_keys(body, keys):
+    """Set each key in one section body, leaving every other line of that section alone.
+
+    Replacing the whole block was silently deleting settings: a [features] section
+    holding the user's own flags came back with only the two keys this installer sets.
+    """
+    lines = body.strip("\n").splitlines()
+    for key, value in keys.items():
+        assignment = re.compile(rf"^\s*{re.escape(key)}\s*=")
+        for i, line in enumerate(lines):
+            if assignment.match(line):
+                lines[i] = f"{key} = {value}"
+                break
+        else:
+            lines.append(f"{key} = {value}")
+    return "\n".join(lines) + "\n"
+
+
+for section, keys in sections.items():
+    header = f"[{section}]"
+    match = re.search(rf"(?ms)^{re.escape(header)}\n(.*?)(?=^\[|\Z)", text)
+    body = set_keys(match.group(1) if match else "", keys)
+    if match:
+        text = text[: match.start()] + header + "\n" + body + text[match.end() :]
     else:
-        text = text.rstrip() + ("\n\n" if text.strip() else "") + block
+        text = text.rstrip() + ("\n\n" if text.strip() else "") + header + "\n" + body
 
 # Codex only honours this switch outside every section, so it goes back on line 1.
 text = re.sub(r"(?m)^suppress_unstable_features_warning\s*=.*\n?", "", text).strip()
 text = 'suppress_unstable_features_warning = true\n\n' + text
 
-config_path.write_text(text.rstrip() + "\n", encoding="utf-8")
+# One blank line before every section header, however the edits above left it.
+# ponytail: a '[' opening a multi-line array value would match too - codex config.toml
+# has none. Parse the TOML if one ever shows up.
+text = re.sub(r"(?m)^\[", "\n[", text)
+text = re.sub(r"\n{3,}", "\n\n", text)
+
+config_path.write_text(text.strip() + "\n", encoding="utf-8")
 PY
     echo "Updated Codex config at $config"
     ;;
