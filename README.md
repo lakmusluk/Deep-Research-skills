@@ -19,6 +19,11 @@ A structured research workflow skill for Claude Code, OpenCode, and Codex, suppo
 
 ## Installation
 
+### Prerequisites
+
+- **Python 3 with `pyyaml`** — `pip install pyyaml`. Both shipped scripts import it. The installer runs them once at the end and stops with the exact `pip` line if the import fails, so a missing dependency surfaces here rather than inside a research agent halfway through a batch.
+- **Windows**: run the installer from Git Bash or WSL. There is no PowerShell path.
+
 ```bash
 git clone https://github.com/Weizhena/deep-research-skills.git
 cd deep-research-skills
@@ -27,12 +32,15 @@ cd deep-research-skills
 ### Claude Code
 ```bash
 bash scripts/install.sh claude en    # or: de
-
-# Required: Install Python dependency
-pip install pyyaml
 ```
 
-Installs `skills/research-<lang>` into `~/.claude/skills/`, plus the web-search agent and its strategy modules into `~/.claude/agents/`.
+Installs:
+
+- `skills/research-<lang>` into `~/.claude/skills/`
+- `validate_json.py` and `generate_report.py` into `~/.claude/skills/research/` — the skills call them by that path, and the report generator imports the validator, so they have to stay together
+- the web-search agent and its strategy modules into `~/.claude/agents/`
+
+`en` and `de` share the same skill directory names, so you get one language at a time. Re-running with the other code switches the whole set.
 
 ### OpenCode (default: gpt-5.4)
 ```bash
@@ -44,9 +52,6 @@ export OPENCODE_ENABLE_EXA=1
 # Optional: make it permanent
 echo 'export OPENCODE_ENABLE_EXA=1' >> ~/.bashrc
 source ~/.bashrc
-
-# Required: Install Python dependency
-pip install pyyaml
 ```
 
 > **Important**: In OpenCode, ANY model's websearch requires `OPENCODE_ENABLE_EXA=1`. A plain `export` only affects the current shell; writing it to `~/.bashrc` makes it persistent. Without it, you only get `web fetch`, which is weaker for the deep research phase.
@@ -54,12 +59,9 @@ pip install pyyaml
 ### Codex
 ```bash
 bash scripts/install.sh codex en    # or: de
-
-# Required: Install Python dependency
-pip install pyyaml
 ```
 
-This also patches `~/.codex/config.toml` for you. To edit it by hand instead:
+This also registers the agent in `~/.codex/config.toml`. It sets only its own keys, leaves everything else in the file untouched, and copies the original to `~/.codex/config.toml.bak` first. To edit it by hand instead:
 
 ```toml
 suppress_unstable_features_warning = true
@@ -74,6 +76,17 @@ config_file = "agents/web-researcher.toml"
 ```
 
 The Codex skills and all three agent flavors are rendered from a single source at install time: `skills/research-<lang>` plus `agents/web-search-agent.body.md` and the frontmatter templates in `agents/platforms/`.
+
+### Updating and uninstalling
+
+Re-run the same command after a `git pull`. Each run records what it installed in `.deep-research-manifest` inside the skills directory and deletes exactly those directories before copying the new set, so a skill renamed or dropped upstream does not linger and stay triggerable. Nothing outside the manifest is touched.
+
+To uninstall, delete the skill directories named in the manifest, the manifest itself, and the agent files:
+
+```bash
+cd ~/.claude/skills && xargs rm -rf < .deep-research-manifest && rm .deep-research-manifest
+rm -rf ~/.claude/agents/web-search-agent.md ~/.claude/agents/web-search-modules
+```
 
 ## Commands
 

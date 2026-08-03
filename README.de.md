@@ -19,6 +19,11 @@ Ein strukturierter Recherche-Workflow als Skill für Claude Code, OpenCode und C
 
 ## Installation
 
+### Voraussetzungen
+
+- **Python 3 mit `pyyaml`** — `pip install pyyaml`. Beide mitgelieferten Skripte importieren es. Der Installer führt sie am Ende einmal aus und bricht mit der passenden `pip`-Zeile ab, wenn der Import fehlschlägt. So fällt eine fehlende Abhängigkeit hier auf und nicht mitten in einem Recherche-Batch.
+- **Windows**: den Installer aus Git Bash oder WSL starten. Einen PowerShell-Weg gibt es nicht.
+
 ```bash
 git clone https://github.com/Weizhena/deep-research-skills.git
 cd deep-research-skills
@@ -27,12 +32,15 @@ cd deep-research-skills
 ### Claude Code
 ```bash
 bash scripts/install.sh claude de    # oder: en
-
-# Erforderlich: Python-Abhängigkeit installieren
-pip install pyyaml
 ```
 
-Installiert `skills/research-<lang>` nach `~/.claude/skills/` sowie den Web-Search-Agent und seine Strategiemodule nach `~/.claude/agents/`.
+Installiert:
+
+- `skills/research-<lang>` nach `~/.claude/skills/`
+- `validate_json.py` und `generate_report.py` nach `~/.claude/skills/research/` — die Skills rufen sie unter genau diesem Pfad auf, und der Report-Generator importiert den Validator, beide müssen also beieinander bleiben
+- den Web-Search-Agent und seine Strategiemodule nach `~/.claude/agents/`
+
+`en` und `de` benutzen dieselben Verzeichnisnamen, du bekommst also immer nur eine Sprache. Ein erneuter Lauf mit dem anderen Kürzel tauscht den kompletten Satz aus.
 
 ### OpenCode (Standard: gpt-5.4)
 ```bash
@@ -44,9 +52,6 @@ export OPENCODE_ENABLE_EXA=1
 # Optional: dauerhaft setzen
 echo 'export OPENCODE_ENABLE_EXA=1' >> ~/.bashrc
 source ~/.bashrc
-
-# Erforderlich: Python-Abhängigkeit installieren
-pip install pyyaml
 ```
 
 > **Wichtig**: In OpenCode braucht die Websearch jedes Modells `OPENCODE_ENABLE_EXA=1`. Ein einfaches `export` gilt nur für die aktuelle Shell; erst der Eintrag in `~/.bashrc` ist dauerhaft. Ohne die Variable steht nur `web fetch` zur Verfügung, was für die Tiefenrecherche deutlich schwächer ist.
@@ -54,12 +59,9 @@ pip install pyyaml
 ### Codex
 ```bash
 bash scripts/install.sh codex de    # oder: en
-
-# Erforderlich: Python-Abhängigkeit installieren
-pip install pyyaml
 ```
 
-Dabei wird auch `~/.codex/config.toml` angepasst. Wer die Datei selbst bearbeiten will:
+Dabei wird der Agent auch in `~/.codex/config.toml` registriert. Gesetzt werden nur die eigenen Keys, der Rest der Datei bleibt unangetastet, und das Original wird vorher nach `~/.codex/config.toml.bak` kopiert. Wer die Datei selbst bearbeiten will:
 
 ```toml
 suppress_unstable_features_warning = true
@@ -74,6 +76,17 @@ config_file = "agents/web-researcher.toml"
 ```
 
 Die Codex-Skills und alle drei Agent-Varianten werden beim Installieren aus einer einzigen Quelle erzeugt: `skills/research-<lang>` sowie `agents/web-search-agent.body.md` und die Frontmatter-Vorlagen in `agents/platforms/`.
+
+### Aktualisieren und deinstallieren
+
+Nach einem `git pull` einfach denselben Befehl erneut ausführen. Jeder Lauf hält in `.deep-research-manifest` im Skills-Verzeichnis fest, was er installiert hat, und löscht genau diese Verzeichnisse, bevor der neue Satz kopiert wird. Ein umbenannter oder entfernter Skill bleibt so nicht liegen und auslösbar. Alles, was nicht im Manifest steht, bleibt unberührt.
+
+Zum Deinstallieren die im Manifest genannten Skill-Verzeichnisse löschen, das Manifest selbst und die Agent-Dateien:
+
+```bash
+cd ~/.claude/skills && xargs rm -rf < .deep-research-manifest && rm .deep-research-manifest
+rm -rf ~/.claude/agents/web-search-agent.md ~/.claude/agents/web-search-modules
+```
 
 ## Befehle
 
