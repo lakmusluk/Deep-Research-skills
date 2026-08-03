@@ -1,7 +1,7 @@
 ---
 name: research-fill-blocked
 user-invocable: true
-description: Stellt Felder neu fest, deren Quellen nicht lesbar waren - aus Text oder Dateien, die der Nutzer bereitstellt.
+description: Stellt Felder neu fest, deren Quellen nicht lesbar waren - aus Text oder Dateien, die der Nutzer bereitstellt. Nutze es, wenn Ergebnis-JSONs von /research-deep access_blocked-Einträge enthalten; fragt nie nach Zugangsdaten oder einem Login.
 allowed-tools: Bash, Read, Write, Glob, Task, AskUserQuestion
 ---
 

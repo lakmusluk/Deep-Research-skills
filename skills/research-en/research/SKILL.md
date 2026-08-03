@@ -2,7 +2,7 @@
 name: research
 user-invocable: true
 allowed-tools: Read, Write, Glob, WebSearch, Task, AskUserQuestion
-description: Conduct preliminary research on a topic and generate research outline. For academic research, benchmark research, technology selection, etc.
+description: Generate a multi-item research outline plus a field contract for batched deep research. Use when comparing many items on one shared set of fields - paper surveys, benchmark reviews, technology selection, competitor comparisons - rather than answering a single question.
 ---
 
 # Research Skill - Preliminary Research

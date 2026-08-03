@@ -1,7 +1,7 @@
 ---
 name: research-fill-blocked
 user-invocable: true
-description: Re-establish fields whose sources were unreadable, from text or files the user supplies.
+description: Re-establish fields whose sources were unreadable, from text or files the user supplies. Use when result JSONs from /research-deep carry access_blocked entries; never asks for credentials or a login.
 allowed-tools: Bash, Read, Write, Glob, Task, AskUserQuestion
 ---
 

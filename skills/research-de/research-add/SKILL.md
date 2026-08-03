@@ -1,7 +1,7 @@
 ---
 name: research-add
 user-invocable: true
-description: Ergänzt ein bestehendes Recherche-Outline um Rechercheobjekte oder Felddefinitionen.
+description: Ergänzt ein bestehendes Recherche-Outline um Rechercheobjekte oder Felddefinitionen. Nutze es nach /research und nur, wenn im Arbeitsverzeichnis bereits eine outline.yaml liegt.
 allowed-tools: Read, Write, Glob, WebSearch, Task, AskUserQuestion
 ---
 

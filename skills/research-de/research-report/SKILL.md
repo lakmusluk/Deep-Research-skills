@@ -1,7 +1,7 @@
 ---
 name: research-report
 user-invocable: true
-description: Fasst die Ergebnisse der Tiefenrecherche in einem Markdown-Bericht zusammen, deckt alle Felder ab, überspringt unsichere Werte.
+description: Rendert die Ergebnis-JSONs der Tiefenrecherche in einen Markdown-Bericht, deckt jedes definierte Feld ab und lässt unsichere Werte aus. Setzt die Ergebnis-JSONs voraus, die /research-deep schreibt.
 allowed-tools: Read, Write, Glob, Bash, AskUserQuestion
 ---
 

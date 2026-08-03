@@ -1,7 +1,7 @@
 ---
 name: research-deep
 user-invocable: true
-description: Liest das Recherche-Outline und startet für jedes Item einen eigenen Agent zur Tiefenrecherche.
+description: Recherchiert jedes Item eines bestehenden Outlines mit einem Hintergrund-Agent pro Item - in Batches, mit Freigabe und wiederaufnehmbar. Setzt die outline.yaml und fields.yaml voraus, die /research schreibt.
 allowed-tools: Bash, Read, Write, Glob, Task
 ---
 

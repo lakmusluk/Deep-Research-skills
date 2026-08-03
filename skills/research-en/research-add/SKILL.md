@@ -1,7 +1,7 @@
 ---
 name: research-add
 user-invocable: true
-description: Add items (research objects) or field definitions to an existing research outline.
+description: Add items or field definitions to an existing research outline. Use after /research, and only when an outline.yaml is already present in the working directory.
 allowed-tools: Read, Write, Glob, WebSearch, Task, AskUserQuestion
 ---
 

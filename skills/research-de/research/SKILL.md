@@ -2,7 +2,7 @@
 name: research
 user-invocable: true
 allowed-tools: Read, Write, Glob, WebSearch, Task, AskUserQuestion
-description: Führt eine Vorrecherche zu einem Thema durch und erzeugt ein Recherche-Outline. Für akademische Recherche, Benchmark-Recherche, Technologieauswahl usw.
+description: Erzeugt ein Recherche-Outline mit mehreren Items und einen Feldkontrakt für die spätere Tiefenrecherche in Batches. Nutze es, wenn viele Items anhand derselben Felder verglichen werden sollen - Literaturüberblick, Benchmark-Auswertung, Technologieauswahl, Wettbewerbsvergleich - und nicht, um eine einzelne Frage zu beantworten.
 ---
 
 # Research Skill - Vorrecherche

@@ -1,7 +1,7 @@
 ---
 name: research-report
 user-invocable: true
-description: Summarize deep research results into markdown report, cover all fields, skip uncertain values.
+description: Render the deep-research result JSONs into one markdown report, covering every defined field and skipping uncertain values. Requires the result JSONs that /research-deep writes.
 allowed-tools: Read, Write, Glob, Bash, AskUserQuestion
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: research-deep
 user-invocable: true
-description: Read research outline, launch independent agent for each item for deep research.
+description: Research every item of an existing outline with one background agent per item, batched, gated and resumable. Requires the outline.yaml and fields.yaml that /research writes.
 allowed-tools: Bash, Read, Write, Glob, Task
 ---
 
