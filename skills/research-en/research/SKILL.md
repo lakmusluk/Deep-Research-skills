@@ -75,6 +75,9 @@ Merge {step1_output}, {step2_output} and user's existing fields, generate two fi
 
 **outline.yaml** (items + config):
 - topic: Research topic
+- time_range: the range confirmed in Step 2, verbatim (e.g. `last 6 months`, `since 2024`,
+  `unlimited`). `/research-deep` reads it from here - a range that stays in this
+  conversation only shapes which items get found, never how they are researched
 - items: Research objects list
 - execution:
   - batch_size: Number of parallel agents (confirm with AskUserQuestion)

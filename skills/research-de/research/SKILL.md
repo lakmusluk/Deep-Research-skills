@@ -75,6 +75,10 @@ Mit AskUserQuestion fragen, ob der Nutzer eine bereits definierte Felddatei hat.
 
 **outline.yaml** (Items + Konfiguration):
 - topic: Recherchethema
+- time_range: der in Step 2 bestätigte Zeitraum, wörtlich (z. B. `letzte 6 Monate`,
+  `seit 2024`, `unbegrenzt`). `/research-deep` liest ihn hier - ein Zeitraum, der nur in
+  diesem Gespräch steht, bestimmt allein, welche Items gefunden werden, nie wie sie
+  recherchiert werden
 - items: Liste der Rechercheobjekte
 - execution:
   - batch_size: Anzahl paralleler Agents (mit AskUserQuestion bestätigen)

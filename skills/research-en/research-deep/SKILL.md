@@ -30,6 +30,7 @@ Find `*/outline.yaml` file in current working directory, read items list, execut
 
 **Parameter Retrieval**:
 - `{topic}`: topic field from outline.yaml
+- `{time_range}`: time_range field from outline.yaml (`unlimited` when the file has none)
 - `{item_name}`: item's name field
 - `{item_related_info}`: item's complete yaml content (name + category + description etc.)
 - `{output_dir}`: execution.output_dir from outline.yaml (default: ./results)
@@ -37,13 +38,17 @@ Find `*/outline.yaml` file in current working directory, read items list, execut
 - `{output_path}`: absolute path to {output_dir}/{item_name_slug}.json (slugify item_name: replace spaces with _, remove special chars)
 
 **Hard Constraint**: Reproduce the following prompt verbatim, substituting only the variables
-named above. Braces that are not in that list - the access_blocked entry in requirement 4 -
+named above. Braces that are not in that list - the access_blocked entry in requirement 5 -
 are literal JSON.
 
 **Prompt Template**:
 ```text
 ## Task
 Research {item_related_info}, output structured JSON to {output_path}
+
+## Scope
+Time range: {time_range}. Prefer sources from within it, and give the date of any value
+you can only establish from outside it.
 
 ## Field Definitions
 Read {fields_path} to get all field definitions

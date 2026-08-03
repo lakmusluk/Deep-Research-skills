@@ -31,6 +31,7 @@ Im aktuellen Arbeitsverzeichnis nach `*/outline.yaml` suchen, Items-Liste und ex
 
 **Parameter ermitteln**:
 - `{topic}`: Feld topic aus outline.yaml
+- `{time_range}`: Feld time_range aus outline.yaml (`unbegrenzt`, wenn die Datei keines hat)
 - `{item_name}`: Feld name des Items
 - `{item_related_info}`: Vollständiger YAML-Inhalt des Items (name + category + description usw.)
 - `{output_dir}`: execution.output_dir aus outline.yaml (Standard: ./results)
@@ -45,6 +46,10 @@ in Anforderung 5 - sind literales JSON.
 ```text
 ## Aufgabe
 Recherchiere {item_related_info} und schreibe strukturiertes JSON nach {output_path}
+
+## Zeitlicher Rahmen
+Zeitraum: {time_range}. Quellen aus diesem Zeitraum bevorzugen und bei jedem Wert, den du
+nur außerhalb davon belegen kannst, das Datum angeben.
 
 ## Felddefinitionen
 {fields_path} lesen, um alle Felddefinitionen zu erhalten
