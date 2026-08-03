@@ -27,10 +27,32 @@ Nutzer wählen lassen:
 - Liste der Vorschläge anzeigen
 - Nutzer bestätigt, welche davon aufgenommen werden
 - Bei Feldern: Nutzer legt Feldkategorie und detail_level fest
+- Bei Feldern: fragen, welche davon optional sind. Jedes hier ergänzte Feld ist Pflicht,
+  sofern es nicht `required: false` trägt. Ein Feld, das nur auf einen Teil der Items
+  zutrifft, muss das also sagen - sonst scheitert jeder spätere `/research-deep`-Batch an
+  den Items, für die es nicht gilt
 - Dubletten zum bereits vorhandenen Inhalt vermeiden
 
 ### Step 5: Aktualisierung speichern
 Die bestätigten Einträge an outline.yaml oder fields.yaml anhängen, Datei speichern.
+
+Felder kommen unter einen vorhandenen Top-Level-Gruppenschlüssel oder einen neuen - genau
+die Form, die `/research` schreibt und die `validate_json.py` und `generate_report.py`
+lesen:
+
+```yaml
+id_mapping:
+  - name: item_id
+    description: Stabile Kennung des Items
+    detail_level: knapp
+  - name: canonical_name
+    description: Offizieller Produktname
+    detail_level: knapp
+    required: false
+```
+
+Ein anders verschachteltes Feld wird als leere Gruppe gelesen; die Validierung meldet dann
+`No fields parsed from '<group>'`, statt das Feld zu prüfen.
 
 ## Ausgabe
 Aktualisierte Datei `{topic}/outline.yaml` und/oder `{topic}/fields.yaml` (Änderung an Ort und Stelle, Bestätigung des Nutzers erforderlich)

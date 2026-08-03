@@ -27,10 +27,31 @@ Ask user to choose:
 - Display the suggested additions
 - User confirms which ones to add
 - For fields: user specifies field category and detail_level
+- For fields: ask which of them are optional. Every field added here is required unless
+  it carries `required: false`, so a field that applies to only some items has to say so -
+  otherwise every later `/research-deep` batch fails validation on the items it does not
+  apply to
 - Avoid duplicates against what the file already holds
 
 ### Step 5: Save Update
 Append the confirmed entries to outline.yaml or fields.yaml, save the file.
+
+Fields go under an existing top-level group key or a new one - the same shape `/research`
+writes, which is what `validate_json.py` and `generate_report.py` read:
+
+```yaml
+id_mapping:
+  - name: item_id
+    description: Stable identifier for the item
+    detail_level: brief
+  - name: canonical_name
+    description: Official product name
+    detail_level: brief
+    required: false
+```
+
+A field nested any other way parses as an empty group, and validation then reports
+`No fields parsed from '<group>'` instead of the field being checked.
 
 ## Output
 Updated `{topic}/outline.yaml` and/or `{topic}/fields.yaml` (in-place modification, requires user confirmation)
