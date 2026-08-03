@@ -22,7 +22,7 @@ Ein strukturierter Recherche-Workflow als Skill für Claude Code, OpenCode und C
 ### Voraussetzungen
 
 - **Python 3 mit `pyyaml`** — `pip install pyyaml`. Beide mitgelieferten Skripte importieren es. Der Installer führt sie am Ende einmal aus und bricht mit der passenden `pip`-Zeile ab, wenn der Import fehlschlägt. So fällt eine fehlende Abhängigkeit hier auf und nicht mitten in einem Recherche-Batch.
-- **Windows**: den Installer aus Git Bash oder WSL starten. Einen PowerShell-Weg gibt es nicht.
+- **Windows**: den Installer aus einer **Git-Bash**-Konsole starten. Nicht aus PowerShell — dort landet `bash` bei `C:\Windows\System32\bash.exe`, dem WSL-Starter, und die Skills liegen dann im Home der Linux-Distribution, wo Claude Code für Windows nie hinsieht. Der Installer erkennt diesen Fall und bricht ab, statt einen Erfolg zu melden, mit dem du nichts anfangen kannst. Läuft Claude Code selbst in WSL, ist genau dieser Pfad richtig: dann `--force` mitgeben.
 
 ```bash
 git clone https://github.com/Weizhena/deep-research-skills.git

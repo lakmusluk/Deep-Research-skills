@@ -1,20 +1,46 @@
 #!/usr/bin/env bash
 
 # Install the research skills and the web-search agent for one platform.
-#   scripts/install.sh <claude|opencode|codex> [en|de]
+#   scripts/install.sh <claude|opencode|codex> [en|de] [--force]
 #
 # The Codex skill set and the three agent flavors are rendered here rather than
 # kept as copies in the repo, so there is one source per skill and one agent body.
 
 set -euo pipefail
 
-PLATFORM="${1:-}"
-LANG_CODE="${2:-en}"
+FORCE=0
+POSITIONAL=()
+while (($#)); do
+  if [[ $1 == --force ]]; then FORCE=1; else POSITIONAL+=("$1"); fi
+  shift
+done
+
+PLATFORM="${POSITIONAL[0]:-}"
+LANG_CODE="${POSITIONAL[1]:-en}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILLS_SRC="$ROOT/skills/research-$LANG_CODE"
 
 if [[ ! -d "$SKILLS_SRC" ]]; then
   echo "unknown language '$LANG_CODE' (expected en or de)" >&2
+  exit 1
+fi
+
+# WSL bash on a Windows checkout is nearly always an accident: in PowerShell `bash`
+# resolves to the WSL launcher in System32, so the skills land in the distro's home
+# where a Windows Claude Code never looks - and the install reports success. Running
+# inside WSL is correct when Claude Code runs there too, hence --force rather than a
+# flat refusal.
+# ponytail: the negative direction is tested; faking a /mnt checkout to test the
+# positive one costs more than the six lines it would cover.
+if [[ -n ${WSL_DISTRO_NAME:-} && $ROOT == /mnt/* && $FORCE == 0 ]]; then
+  cat >&2 <<MSG
+Refusing to install: this is WSL bash ($WSL_DISTRO_NAME) on a Windows checkout.
+  repository:          $ROOT
+  would install into:  $HOME/.claude  (inside $WSL_DISTRO_NAME)
+Claude Code for Windows reads %USERPROFILE%\.claude and will not see that. Run the
+installer from a Git Bash prompt instead - in PowerShell, 'bash' is the WSL launcher.
+If Claude Code runs inside $WSL_DISTRO_NAME, this path is correct: re-run with --force.
+MSG
   exit 1
 fi
 
@@ -206,7 +232,7 @@ PYEOF
     echo "Updated Codex config at $config"
     ;;
   *)
-    echo "usage: $0 <claude|opencode|codex> [en|de]" >&2
+    echo "usage: $0 <claude|opencode|codex> [en|de] [--force]" >&2
     exit 1
     ;;
 esac

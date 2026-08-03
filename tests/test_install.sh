@@ -26,7 +26,10 @@ refute_path() {
   if [[ -e "$1" ]]; then echo "expected $1 to be gone" >&2; exit 1; fi
 }
 
-HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" claude en
+# --force is accepted anywhere in the args, and the WSL guard must not fire on a
+# checkout outside /mnt - otherwise every install inside a real Linux distro is blocked.
+WSL_DISTRO_NAME=Ubuntu HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" claude en
+WSL_DISTRO_NAME=Ubuntu HOME="$TMP_HOME" bash "$ROOT_DIR/scripts/install.sh" --force claude en
 
 # A skill this installer wrote once and the repo no longer has, plus one the user owns.
 # The next run must delete the first and leave the second alone.

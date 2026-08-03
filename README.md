@@ -22,7 +22,7 @@ A structured research workflow skill for Claude Code, OpenCode, and Codex, suppo
 ### Prerequisites
 
 - **Python 3 with `pyyaml`** — `pip install pyyaml`. Both shipped scripts import it. The installer runs them once at the end and stops with the exact `pip` line if the import fails, so a missing dependency surfaces here rather than inside a research agent halfway through a batch.
-- **Windows**: run the installer from Git Bash or WSL. There is no PowerShell path.
+- **Windows**: run the installer from a **Git Bash** prompt. Not from PowerShell — there `bash` resolves to `C:\Windows\System32\bash.exe`, the WSL launcher, and the skills would land in your Linux distro's home where Claude Code for Windows never looks. The installer detects that case and stops rather than reporting a success you cannot use. If Claude Code itself runs inside WSL, that path is the right one: pass `--force`.
 
 ```bash
 git clone https://github.com/Weizhena/deep-research-skills.git
