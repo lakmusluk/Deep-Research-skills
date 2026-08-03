@@ -18,6 +18,21 @@ if [[ ! -d "$SKILLS_SRC" ]]; then
   exit 1
 fi
 
+# The SKILL.md files tell the agent to run `python`, so prefer that name and fall back to
+# python3 where it is the only one. Whichever wins is the interpreter this script patches
+# the skills to use and then verifies - one interpreter, not two that can drift apart.
+for candidate in python python3; do
+  if command -v "$candidate" >/dev/null 2>&1 \
+     && "$candidate" -c 'import sys; sys.exit(sys.version_info[0] < 3)' 2>/dev/null; then
+    PY="$candidate"
+    break
+  fi
+done
+if [[ -z ${PY:-} ]]; then
+  echo "no python 3 found on PATH (looked for 'python' and 'python3')" >&2
+  exit 1
+fi
+
 render_agent() {  # $1 = platform template, $2 = modules dir as the agent should see it
   local body
   body="$(sed "s#{{MODULES_DIR}}#$2#g" "$ROOT/agents/web-search-agent.body.md")"
@@ -54,6 +69,27 @@ write_manifest() {  # $1 = target skills dir
   basename -a "$SKILLS_SRC"/*/ > "$1/$MANIFEST_NAME"
 }
 
+retarget_python() {  # $1 = target skills dir
+  # Point the `python ~/...` calls in the installed skills at the interpreter resolved
+  # above, so the agents run the one this script verified rather than a name that may
+  # not exist on this machine.
+  if [[ $PY != python ]]; then
+    find "$1" -name SKILL.md -exec sed -i "s#python ~/#$PY ~/#g" {} +
+  fi
+}
+
+verify_install() {  # $1 = target skills dir
+  # generate_report.py imports the validator, which imports yaml, so one run proves all
+  # three: both scripts landed, they sit next to each other, and pyyaml is installed for
+  # the interpreter the agents will use. Otherwise a missing dependency first surfaces
+  # inside a background research agent, mid-batch, as a failure it cannot fix.
+  if ! "$PY" "$1/research/generate_report.py" --help >/dev/null 2>&1; then
+    echo "install incomplete: '$PY' cannot run $1/research/generate_report.py" >&2
+    echo "missing dependency? $PY -m pip install pyyaml" >&2
+    exit 1
+  fi
+}
+
 case "$PLATFORM" in
   claude)
     mkdir -p ~/.claude/skills ~/.claude/agents
@@ -61,6 +97,8 @@ case "$PLATFORM" in
     cp -r "$SKILLS_SRC"/* ~/.claude/skills/
     install_scripts ~/.claude/skills
     write_manifest ~/.claude/skills
+    retarget_python ~/.claude/skills
+    verify_install ~/.claude/skills
     render_agent "$ROOT/agents/platforms/claude.md" '~/.claude/agents/web-search-modules/' \
       > ~/.claude/agents/web-search-agent.md
     install_modules ~/.claude/agents/web-search-modules
@@ -72,6 +110,8 @@ case "$PLATFORM" in
     cp -r "$SKILLS_SRC"/* ~/.claude/skills/
     install_scripts ~/.claude/skills
     write_manifest ~/.claude/skills
+    retarget_python ~/.claude/skills
+    verify_install ~/.claude/skills
     render_agent "$ROOT/agents/platforms/opencode.md" '~/.config/opencode/agents/web-search-modules/' \
       > ~/.config/opencode/agents/web-search.md
     install_modules ~/.config/opencode/agents/web-search-modules
@@ -92,13 +132,15 @@ case "$PLATFORM" in
     done
     install_scripts ~/.codex/skills
     write_manifest ~/.codex/skills
+    retarget_python ~/.codex/skills
+    verify_install ~/.codex/skills
     render_agent "$ROOT/agents/platforms/codex.toml" '~/.codex/agents/web-search-modules/' \
       > ~/.codex/agents/web-researcher.toml
     install_modules ~/.codex/agents/web-search-modules
     # Codex finds the agent through config.toml, so register it there. Setting the keys
     # in place keeps a re-run idempotent without touching the user's own settings.
     config=~/.codex/config.toml
-    python3 - "$config" <<'PY'
+    "$PY" - "$config" <<'PYEOF'
 import re
 import shutil
 import sys
@@ -160,7 +202,7 @@ text = re.sub(r"(?m)^\[", "\n[", text)
 text = re.sub(r"\n{3,}", "\n\n", text)
 
 config_path.write_text(text.strip() + "\n", encoding="utf-8")
-PY
+PYEOF
     echo "Updated Codex config at $config"
     ;;
   *)
